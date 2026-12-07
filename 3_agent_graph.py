@@ -189,7 +189,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
     if groq_key:
         client = Groq(api_key=groq_key)
         comp = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Citizen Report: {raw_report}"},
