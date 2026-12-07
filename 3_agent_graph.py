@@ -172,7 +172,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
             resp = requests.post(
                 modal_url,
                 json={"report_text": raw_report, "max_new_tokens": 220},
-                timeout=18,
+                timeout=35,
             )
             if resp.status_code == 200:
                 payload = resp.json()

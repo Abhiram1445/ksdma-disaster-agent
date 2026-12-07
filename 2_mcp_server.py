@@ -587,11 +587,11 @@ def get_live_district_weather(district: str, landmark: str = "") -> str:
     )
 
     session = requests.Session()
-    retries = Retry(total=3, backoff_factor=1, status_forcelist=[429, 500, 502, 503, 504])
+    retries = Retry(total=1, backoff_factor=0.3, status_forcelist=[500, 502, 503, 504])
     session.mount("https://", HTTPAdapter(max_retries=retries))
 
     try:
-        resp = session.get(url, timeout=20)
+        resp = session.get(url, timeout=6)
         resp.raise_for_status()
         data = resp.json()
         current = data.get("current", {})
