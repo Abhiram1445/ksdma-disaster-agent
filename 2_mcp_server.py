@@ -316,6 +316,22 @@ KERALA_DISTRICTS = {
 
 @mcp.tool()
 def search_ksdma_protocols(query: str) -> str:
+    if os.environ.get("LOW_MEMORY_MODE", "1").strip() == "1":
+        global _bm25_index, _bm25_docs
+        if _bm25_index is None:
+            with open(BM25_PATH, "r", encoding="utf-8") as f:
+                _bm25_docs = json.load(f)
+            _bm25_index = BM25Okapi([_tokenize(doc["text"]) for doc in _bm25_docs])
+        tokenized_q = _tokenize(query)
+        scores = _bm25_index.get_scores(tokenized_q)
+        top_idx = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:3]
+        hits = [_bm25_docs[i] for i in top_idx if scores[i] > 0]
+        if not hits:
+            return "LOW_CONFIDENCE_RETRIEVAL: Rephrase query with specific hazard or threshold terms"
+        return "\n\n---\n\n".join(
+            f"[{h['source']} | BM25 Score: {scores[i]:.2f}]\n{h['text']}"
+            for i, h in zip(top_idx, hits)
+        )
     qdrant, embed_model, bm25, bm25_docs, reranker = _get_retrieval_engines()
     query_vec = list(embed_model.embed([query]))[0].tolist()
     dense_hits = qdrant.query_points(collection_name=COLLECTION_NAME, query=query_vec, limit=10).points
@@ -506,12 +522,12 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
         if candidates and _rf_proc is not None:
             if dist_clean:
                 pool = cur.execute(
-                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places WHERE LOWER(district) LIKE ? ORDER BY priority ASC",
+                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places WHERE LOWER(district) LIKE ? ORDER BY priority ASC LIMIT 1500",
                     (f"%{dist_clean.lower()}%",),
                 ).fetchall()
             else:
                 pool = cur.execute(
-                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places ORDER BY priority ASC"
+                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places ORDER BY priority ASC LIMIT 1500"
                 ).fetchall()
 
             if pool:
