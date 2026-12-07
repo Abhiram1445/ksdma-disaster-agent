@@ -379,10 +379,10 @@ def _resolve_active_groq_model(client: Groq) -> str:
     preferred = [
         "qwen/qwen3-32b",
         "openai/gpt-oss-120b",
-        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
         "meta-llama/llama-4-maverick-17b-128e-instruct",
         "meta-llama/llama-4-scout-17b-16e-instruct",
-        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
     ]
     try:
         available = {m.id for m in client.models.list().data}
@@ -394,7 +394,7 @@ def _resolve_active_groq_model(client: Groq) -> str:
                 return m_id
     except Exception:
         pass
-    return "llama-3.3-70b-versatile"
+    return "openai/gpt-oss-120b"
 
 
 def grounding_and_draft_node(state: DisasterAgentState) -> dict:
