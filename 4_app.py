@@ -1,5 +1,5 @@
 import os
-import time
+import time as _time
 import secrets
 import sqlite3
 import importlib.util
@@ -23,14 +23,13 @@ GEOCODER_DB_PATH = os.environ.get("GEOCODER_DB_PATH", os.path.join(BASE_DIR, "ke
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    _mcp._init_db()
     modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
     if modal_url:
-        print(f"🌐 [Startup] Production Mode: Using Modal parser endpoint ({modal_url})")
+        print(f"🚀 [Startup] Using remote Modal Qwen2.5-3B endpoint: {modal_url}", flush=True)
     else:
-        print("🔄 [Startup] Local Mode: Pre-loading 4-bit Qwen2.5-3B + QLoRA/DPO adapter...")
+        print("🔄 [Startup] Pre-loading local 4-bit Qwen2.5-3B + QLoRA/DPO adapter...", flush=True)
         agent_graph.load_local_qwen_adapter()
-    print("✅ [Startup] KSDMA Emergency Response API ready!")
+    print("✅ [Startup] KSDMA Emergency Response API ready!", flush=True)
     yield
 
 
@@ -53,12 +52,7 @@ class ApproveRequest(BaseModel):
 
 @app.get("/health")
 async def health_check():
-    return {
-        "status": "healthy",
-        "service": "KSDMA Disaster Response Orchestrator",
-        "parser_mode": "modal_remote" if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip() else "local_gpu",
-        "db_mode": "supabase_postgres" if os.environ.get("SUPABASE_DB_URL", "").strip() else "local_sqlite",
-    }
+    return {"status": "healthy", "service": "KSDMA Disaster Response Orchestrator"}
 
 
 @app.get("/dispatches")
@@ -67,11 +61,12 @@ async def list_dispatches():
 
 
 _RAIN_CACHE = {"ts": 0.0, "points": []}
+_INCIDENT_PINS, _APPROVED_RELIEF_CAMPS = _mcp.load_tactical_state(limit=25)
 
 
 @app.get("/tactical-map-data")
 async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
-    now = time.time()
+    now = _time.time()
     if now - _RAIN_CACHE["ts"] > 900 or not _RAIN_CACHE["points"]:
         dists = [
             ("Thiruvananthapuram", 8.5241, 76.9366), ("Kollam", 8.8932, 76.6141),
@@ -87,7 +82,7 @@ async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
             lons = ",".join(str(d[2]) for d in dists)
             r = _req.get(
                 f"https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}&current=precipitation,rain&hourly=precipitation&past_days=1&forecast_days=1&timezone=Asia%2FKolkata",
-                timeout=8,
+                timeout=5,
             ).json()
             pts = []
             items = r if isinstance(r, list) else [r]
@@ -104,7 +99,7 @@ async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
 
     facilities = []
     if os.path.exists(GEOCODER_DB_PATH):
-        conn = sqlite3.connect(GEOCODER_DB_PATH)
+        conn = sqlite3.connect(GEOCODER_DB_PATH, timeout=10)
         rows = conn.execute(
             """SELECT name, category, lat, lon, pincode FROM places
                WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
@@ -125,12 +120,10 @@ async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
                 "pincode": r[4] or "",
             })
 
-    persisted_pins, persisted_camps = _mcp.load_tactical_state(limit=25)
-
     return {
         "rainfall_heat": _RAIN_CACHE["points"],
-        "incidents": persisted_pins,
-        "approved_camps": persisted_camps,
+        "incidents": _INCIDENT_PINS[-25:],
+        "approved_camps": _APPROVED_RELIEF_CAMPS[-30:],
         "facilities": facilities,
     }
 
@@ -159,7 +152,7 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
         if snapshot.next:
             _p_inc = result.get("parsed_incident") or {}
             if _p_inc.get("lat") and _p_inc.get("lon"):
-                pin_record = {
+                pin_obj = {
                     "thread_id": req.thread_id,
                     "place": _p_inc.get("panchayat_or_location") or "Incident",
                     "district": _p_inc.get("district") or "Kerala",
@@ -169,8 +162,9 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
                     "lat": _p_inc["lat"],
                     "lon": _p_inc["lon"],
                 }
-                _mcp.save_tactical_state(req.thread_id, pin_record, [])
-
+                _INCIDENT_PINS[:] = [p for p in _INCIDENT_PINS if p.get("thread_id") != req.thread_id]
+                _INCIDENT_PINS.append(pin_obj)
+                _mcp.save_tactical_state(req.thread_id, pin_obj, [])
             return {
                 "thread_id": req.thread_id,
                 "status": "PENDING_DISTRICT_COLLECTOR_SIGN_OFF",
@@ -208,32 +202,24 @@ async def approve_dispatch(
 
     try:
         final_state = await agent_graph.disaster_graph.ainvoke(Command(resume=req.approve), config=config)
-        is_yes = req.approve.strip().lower() == "yes"
-        _p_inc = final_state.get("parsed_incident") or {}
-
-        if _p_inc.get("lat") and _p_inc.get("lon"):
-            pin_record = {
-                "thread_id": req.thread_id,
-                "place": _p_inc.get("panchayat_or_location") or "Incident",
-                "district": _p_inc.get("district") or "Kerala",
-                "hazard": _p_inc.get("hazard_type") or "Alert",
-                "urgency": _p_inc.get("urgency") or "MODERATE",
-                "status": "APPROVED" if is_yes else "REJECTED",
-                "lat": _p_inc["lat"],
-                "lon": _p_inc["lon"],
-            }
-            camps_records = []
-            if is_yes:
-                top3 = _mcp.get_nearest_relief_camps(float(_p_inc["lat"]), float(_p_inc["lon"]), limit=3)
-                for rank, c in enumerate(top3, 1):
-                    camps_records.append({
-                        "thread_id": req.thread_id,
-                        "incident_place": pin_record["place"],
-                        "rank": rank,
-                        **c,
-                    })
-            _mcp.save_tactical_state(req.thread_id, pin_record, camps_records)
-
+        for _pin in _INCIDENT_PINS:
+            if _pin.get("thread_id") == req.thread_id:
+                is_yes = req.approve.strip().lower() == "yes"
+                _pin["status"] = "APPROVED" if is_yes else "REJECTED"
+                camps_for_thread = []
+                if is_yes and _pin.get("lat") and _pin.get("lon"):
+                    _top3 = _mcp.get_nearest_relief_camps(float(_pin["lat"]), float(_pin["lon"]), limit=3)
+                    _APPROVED_RELIEF_CAMPS[:] = [c for c in _APPROVED_RELIEF_CAMPS if c.get("thread_id") != req.thread_id]
+                    for _rank, _c in enumerate(_top3, 1):
+                        camp_entry = {
+                            "thread_id": req.thread_id,
+                            "incident_place": _pin.get("place", ""),
+                            "rank": _rank,
+                            **_c,
+                        }
+                        camps_for_thread.append(camp_entry)
+                        _APPROVED_RELIEF_CAMPS.append(camp_entry)
+                _mcp.save_tactical_state(req.thread_id, _pin, camps_for_thread)
         return {
             "thread_id": req.thread_id,
             "collector_decision": req.approve,

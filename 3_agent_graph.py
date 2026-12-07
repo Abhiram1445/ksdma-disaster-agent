@@ -14,15 +14,17 @@ from langgraph.types import interrupt
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 BASE_MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
-DEFAULT_ADAPTER_PATH = "/content/drive/MyDrive/kerala_disaster_agent/qwen2.5_3b_kerala_sft_dpo"
-MCP_SERVER_SCRIPT = os.path.join(BASE_DIR, "2_mcp_server.py")
+DEFAULT_ADAPTER_PATH = os.environ.get(
+    "ADAPTER_PATH",
+    "/content/drive/MyDrive/Kerala_Disaster_Management/qwen2.5_3b_kerala_sft_dpo",
+)
+
+_mcp_spec = importlib.util.spec_from_file_location("ksdma_mcp_tools", os.path.join(BASE_DIR, "2_mcp_server.py"))
+_mcp_mod = importlib.util.module_from_spec(_mcp_spec)
+_mcp_spec.loader.exec_module(_mcp_mod)
 
 _qwen_model = None
 _qwen_tokenizer = None
-
-_mcp_spec = importlib.util.spec_from_file_location("ksdma_mcp_tools", MCP_SERVER_SCRIPT)
-_mcp_mod = importlib.util.module_from_spec(_mcp_spec)
-_mcp_spec.loader.exec_module(_mcp_mod)
 
 KERALA_PLACE_TO_DISTRICT = {
     "kadakkal": "Kollam", "punalur": "Kollam", "kottarakkara": "Kollam", "karunagappally": "Kollam",
@@ -61,7 +63,6 @@ MANGLISH_NOISE_WORDS = {
 
 
 def resolve_kerala_geography(raw_report: str, llm_district: str, llm_location: str) -> tuple[str, str]:
-    """Resolve any of the 13,907 Kerala locations + 6-digit PIN code from kerala_geocoder.db."""
     clean_loc_parts = [
         p.strip() for p in (llm_location or "").split(",")
         if p.strip() and not any(w in p.lower().split() for w in MANGLISH_NOISE_WORDS)
@@ -118,28 +119,20 @@ def find_adapter_path() -> str | None:
 
 
 def load_local_qwen_adapter():
-    """Lazy-import torch/transformers/peft only when running locally on GPU without MODAL_PARSER_URL."""
     global _qwen_model, _qwen_tokenizer
-    if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip():
-        return None, None
     if _qwen_model is not None and _qwen_tokenizer is not None:
         return _qwen_model, _qwen_tokenizer
 
-    try:
-        import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-        from peft import PeftModel
-    except ImportError:
-        return None, None
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+    from peft import PeftModel
 
-    print("🚀 Loading 4-bit Qwen/Qwen2.5-3B-Instruct + QLoRA/DPO adapter onto GPU...")
     bnb_config = BitsAndBytesConfig(
         load_in_4bit=True,
         bnb_4bit_quant_type="nf4",
         bnb_4bit_compute_dtype=torch.float16,
         bnb_4bit_use_double_quant=True,
     )
-
     _qwen_tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_ID, trust_remote_code=True)
     if _qwen_tokenizer.pad_token is None:
         _qwen_tokenizer.pad_token = _qwen_tokenizer.eos_token
@@ -151,28 +144,21 @@ def load_local_qwen_adapter():
         attn_implementation="sdpa",
         trust_remote_code=True,
     )
-
     resolved_adapter = find_adapter_path()
-    if resolved_adapter:
-        _qwen_model = PeftModel.from_pretrained(base_model, resolved_adapter)
-        print(f"✅ Attached fine-tuned PEFT adapter from: {resolved_adapter}")
-    else:
-        print("⚠️ Adapter folder not found. Running base 4-bit Qwen2.5-3B.")
-        _qwen_model = base_model
-
+    _qwen_model = PeftModel.from_pretrained(base_model, resolved_adapter) if resolved_adapter else base_model
     _qwen_model.eval()
     return _qwen_model, _qwen_tokenizer
 
 
 def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
-    """Call Modal Qwen2.5-3B-KSDMA endpoint over HTTP, with Groq fallback if Modal is unreachable."""
+    """Call fine-tuned Qwen2.5-3B on Modal first, with Groq openai/gpt-oss-120b fallback."""
     modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
     if modal_url:
         try:
             resp = requests.post(
                 modal_url,
                 json={"report_text": raw_report, "max_new_tokens": 220},
-                timeout=75,
+                timeout=65,
             )
             if resp.status_code == 200:
                 payload = resp.json()
@@ -183,7 +169,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
                 if m:
                     return json.loads(m.group(0))
         except Exception as e:
-            print(f"⚠️ Modal parser call failed ({e}), falling back to Groq fast parser...")
+            print(f"⚠️ Modal parser fallback to Groq ({e})", flush=True)
 
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key:
@@ -339,8 +325,8 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
             panchayat = f"{panchayat} (PIN: {_g_pin})"
         incident["panchayat_or_location"] = panchayat
 
+    print("⏱️ [2/4] Weather resolved, logging corroboration...", flush=True)
     hazard = incident.get("hazard_type", "Flood")
-
     corroboration_report = await call_mcp_tool(
         "log_and_corroborate_report",
         {
@@ -360,7 +346,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     elif "CORROBORATED_BY_SECOND_WITNESS" in corroboration_report and updated_incident["urgency"] == "LOW":
         updated_incident["urgency"] = "MODERATE"
 
-    print("⏱️ [2/4] Weather & corroboration complete, running RAG...", flush=True)
+    print("⏱️ [3/4] Corroboration done, searching KSDMA Orange Book...", flush=True)
     primary_query = f"{hazard} {district} District Collector evacuation relief camp warning protocol"
     sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": primary_query})
 
@@ -368,7 +354,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
         refined_query = f"{hazard} evacuation District Emergency Operations Centre relief camp"
         sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": refined_query})
 
-    print("⏱️ [3/4] RAG complete, generating Groq briefing...", flush=True)
+    print("⏱️ [4/4] Drafting Collector briefing via Groq...", flush=True)
     sop_chunks = [chunk.strip() for chunk in sop_result.split("\n\n---\n\n") if chunk.strip()]
     return {
         "parsed_incident": updated_incident,
@@ -380,12 +366,9 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
 
 def _resolve_active_groq_model(client: Groq) -> str:
     preferred = [
-        "qwen/qwen3-32b",
         "openai/gpt-oss-120b",
-        "openai/gpt-oss-120b",
-        "meta-llama/llama-4-maverick-17b-128e-instruct",
-        "meta-llama/llama-4-scout-17b-16e-instruct",
-        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
     ]
     try:
         available = {m.id for m in client.models.list().data}
@@ -430,8 +413,8 @@ Evaluate whether this citizen emergency report is genuine by cross-checking BOTH
 
 ### STRICT INSTRUCTIONS:
 1. **Credibility Verdict (`credibility_verdict`):** Classify as one of:
-  - `"CONFIRMED_EMERGENCY"` (if weather/soil moisture physically confirms risk OR 2+ reports confirm a crowd cluster)
-  - `"NEEDS_FIELD_VERIFICATION"` (if weather is dry/uncorroborated AND only 1 report exists — advise DEOC to verify via Village Officer/Police before mass panic broadcast)
+   - `"CONFIRMED_EMERGENCY"` (if weather/soil moisture physically confirms risk OR 2+ reports confirm a crowd cluster)
+   - `"NEEDS_FIELD_VERIFICATION"` (if weather is dry/uncorroborated AND only 1 report exists — advise DEOC to verify via Village Officer/Police before mass panic broadcast)
 2. **Anti-Hallucination Self-Grader (`is_grounded`):** Set `true` only if retrieved KSDMA Orange Book excerpts support the recommended action.
 3. **Action Plan (`ksdma_action_plan`):** Write a concise action plan for the District Collector citing `[Page X]` from the excerpts. Explicitly mention whether weather telemetry and crowd report counts corroborate the concern.
 4. **Malayalam Alert (`malayalam_alert`):** Draft a crisp 2-sentence citizen notice in **Malayalam script** for {location}, {district} (under 250 characters), including the 6-digit PIN code if present in `{location}`. If `credibility_verdict` is `"NEEDS_FIELD_VERIFICATION"`, keep the Malayalam tone calm and advisory (e.g., "ജാഗ്രത പാലിക്കുക; വില്ലേജ് ഓഫീസറുടെ നിർദ്ദേശങ്ങൾ ശ്രദ്ധിക്കുക" — stay alert and follow Village Officer instructions) without ordering mass evacuation.
@@ -449,7 +432,6 @@ Output ONLY raw JSON:
         messages=[{"role": "user", "content": prompt}],
         temperature=0.1,
         max_tokens=900,
-        frequency_penalty=0.4,
     )
 
     raw_resp = completion.choices[0].message.content or ""

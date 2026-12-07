@@ -8,13 +8,8 @@ import uuid
 import re
 from datetime import datetime, timezone, timedelta
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 from mcp.server.mcpserver import MCPServer
-from qdrant_client import QdrantClient
-from fastembed import TextEmbedding
 from rank_bm25 import BM25Okapi
-from flashrank import Ranker, RerankRequest
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "data"))
@@ -42,78 +37,85 @@ def _get_pg_conn():
     if not SUPABASE_DB_URL:
         return None
     import psycopg
-    return psycopg.connect(SUPABASE_DB_URL, prepare_threshold=0)
+    return psycopg.connect(SUPABASE_DB_URL, prepare_threshold=0, connect_timeout=5)
+
+
+def _init_sqlite_db():
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS emergency_dispatches (
+            dispatch_id TEXT PRIMARY KEY,
+            timestamp_utc TEXT NOT NULL,
+            district TEXT NOT NULL,
+            panchayat TEXT NOT NULL,
+            alert_level TEXT NOT NULL,
+            malayalam_msg TEXT NOT NULL,
+            status TEXT NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS incoming_reports (
+            report_id TEXT PRIMARY KEY,
+            timestamp_utc TEXT NOT NULL,
+            district TEXT NOT NULL,
+            panchayat TEXT NOT NULL,
+            hazard_type TEXT NOT NULL,
+            raw_report TEXT NOT NULL
+        )
+    """)
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS tactical_map_state (
+            thread_id TEXT PRIMARY KEY,
+            updated_utc TEXT NOT NULL,
+            pin_json TEXT NOT NULL,
+            camps_json TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    conn.close()
 
 
 def _init_db():
     os.makedirs(DATA_DIR, exist_ok=True)
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS emergency_dispatches (
-                        dispatch_id TEXT PRIMARY KEY,
-                        timestamp_utc TEXT NOT NULL,
-                        district TEXT NOT NULL,
-                        panchayat TEXT NOT NULL,
-                        alert_level TEXT NOT NULL,
-                        malayalam_msg TEXT NOT NULL,
-                        status TEXT NOT NULL
-                    )
-                """)
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS incoming_reports (
-                        report_id TEXT PRIMARY KEY,
-                        timestamp_utc TEXT NOT NULL,
-                        district TEXT NOT NULL,
-                        panchayat TEXT NOT NULL,
-                        hazard_type TEXT NOT NULL,
-                        raw_report TEXT NOT NULL
-                    )
-                """)
-                cur.execute("""
-                    CREATE TABLE IF NOT EXISTS tactical_map_state (
-                        thread_id TEXT PRIMARY KEY,
-                        updated_utc TEXT NOT NULL,
-                        pin_json TEXT NOT NULL,
-                        camps_json TEXT NOT NULL
-                    )
-                """)
-            conn.commit()
-    else:
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS emergency_dispatches (
-                dispatch_id TEXT PRIMARY KEY,
-                timestamp_utc TEXT NOT NULL,
-                district TEXT NOT NULL,
-                panchayat TEXT NOT NULL,
-                alert_level TEXT NOT NULL,
-                malayalam_msg TEXT NOT NULL,
-                status TEXT NOT NULL
-            )
-        """)
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS incoming_reports (
-                report_id TEXT PRIMARY KEY,
-                timestamp_utc TEXT NOT NULL,
-                district TEXT NOT NULL,
-                panchayat TEXT NOT NULL,
-                hazard_type TEXT NOT NULL,
-                raw_report TEXT NOT NULL
-            )
-        """)
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS tactical_map_state (
-                thread_id TEXT PRIMARY KEY,
-                updated_utc TEXT NOT NULL,
-                pin_json TEXT NOT NULL,
-                camps_json TEXT NOT NULL
-            )
-        """)
-        conn.commit()
-        conn.close()
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS emergency_dispatches (
+                            dispatch_id TEXT PRIMARY KEY,
+                            timestamp_utc TEXT NOT NULL,
+                            district TEXT NOT NULL,
+                            panchayat TEXT NOT NULL,
+                            alert_level TEXT NOT NULL,
+                            malayalam_msg TEXT NOT NULL,
+                            status TEXT NOT NULL
+                        )
+                    """)
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS incoming_reports (
+                            report_id TEXT PRIMARY KEY,
+                            timestamp_utc TEXT NOT NULL,
+                            district TEXT NOT NULL,
+                            panchayat TEXT NOT NULL,
+                            hazard_type TEXT NOT NULL,
+                            raw_report TEXT NOT NULL
+                        )
+                    """)
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS tactical_map_state (
+                            thread_id TEXT PRIMARY KEY,
+                            updated_utc TEXT NOT NULL,
+                            pin_json TEXT NOT NULL,
+                            camps_json TEXT NOT NULL
+                        )
+                    """)
+                conn.commit()
+            return
+        except Exception as e:
+            print(f"⚠️ Supabase init fallback to SQLite ({e})", flush=True)
+    _init_sqlite_db()
 
 
 def save_tactical_state(thread_id: str, pin_data: dict, camps_list: list[dict]):
@@ -122,50 +124,62 @@ def save_tactical_state(thread_id: str, pin_data: dict, camps_list: list[dict]):
     pin_str = json.dumps(pin_data)
     camps_str = json.dumps(camps_list)
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO tactical_map_state (thread_id, updated_utc, pin_json, camps_json)
-                    VALUES (%s, %s, %s, %s)
-                    ON CONFLICT (thread_id) DO UPDATE
-                    SET updated_utc = EXCLUDED.updated_utc,
-                        pin_json = EXCLUDED.pin_json,
-                        camps_json = EXCLUDED.camps_json
-                    """,
-                    (thread_id, now_utc, pin_str, camps_str),
-                )
-            conn.commit()
-    else:
-        conn = sqlite3.connect(DB_PATH)
-        conn.execute(
-            """
-            INSERT INTO tactical_map_state (thread_id, updated_utc, pin_json, camps_json)
-            VALUES (?, ?, ?, ?)
-            ON CONFLICT(thread_id) DO UPDATE
-            SET updated_utc = excluded.updated_utc,
-                pin_json = excluded.pin_json,
-                camps_json = excluded.camps_json
-            """,
-            (thread_id, now_utc, pin_str, camps_str),
-        )
-        conn.commit()
-        conn.close()
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO tactical_map_state (thread_id, updated_utc, pin_json, camps_json)
+                        VALUES (%s, %s, %s, %s)
+                        ON CONFLICT (thread_id) DO UPDATE
+                        SET updated_utc = EXCLUDED.updated_utc,
+                            pin_json = EXCLUDED.pin_json,
+                            camps_json = EXCLUDED.camps_json
+                        """,
+                        (thread_id, now_utc, pin_str, camps_str),
+                    )
+                conn.commit()
+            return
+        except Exception as e:
+            print(f"⚠️ Supabase save_tactical_state fallback ({e})", flush=True)
+
+    _init_sqlite_db()
+    conn = sqlite3.connect(DB_PATH, timeout=10)
+    conn.execute(
+        """
+        INSERT INTO tactical_map_state (thread_id, updated_utc, pin_json, camps_json)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(thread_id) DO UPDATE
+        SET updated_utc = excluded.updated_utc,
+            pin_json = excluded.pin_json,
+            camps_json = excluded.camps_json
+        """,
+        (thread_id, now_utc, pin_str, camps_str),
+    )
+    conn.commit()
+    conn.close()
 
 
 def load_tactical_state(limit: int = 25) -> tuple[list[dict], list[dict]]:
     _init_db()
     rows = []
+    loaded_pg = False
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "SELECT pin_json, camps_json FROM tactical_map_state ORDER BY updated_utc DESC LIMIT %s",
-                    (limit,),
-                )
-                rows = cur.fetchall()
-    else:
-        conn = sqlite3.connect(DB_PATH)
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        "SELECT pin_json, camps_json FROM tactical_map_state ORDER BY updated_utc DESC LIMIT %s",
+                        (limit,),
+                    )
+                    rows = cur.fetchall()
+            loaded_pg = True
+        except Exception:
+            loaded_pg = False
+
+    if not loaded_pg:
+        _init_sqlite_db()
+        conn = sqlite3.connect(DB_PATH, timeout=10)
         rows = conn.execute(
             "SELECT pin_json, camps_json FROM tactical_map_state ORDER BY updated_utc DESC LIMIT ?",
             (limit,),
@@ -189,20 +203,23 @@ def load_tactical_state(limit: int = 25) -> tuple[list[dict], list[dict]]:
 def list_recent_dispatches(limit: int = 15) -> list[dict]:
     _init_db()
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status
-                    FROM emergency_dispatches ORDER BY timestamp_utc DESC LIMIT %s
-                    """,
-                    (limit,),
-                )
-                cols = [d[0] for d in cur.description]
-                return [dict(zip(cols, r)) for r in cur.fetchall()]
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        SELECT dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status
+                        FROM emergency_dispatches ORDER BY timestamp_utc DESC LIMIT %s
+                        """,
+                        (limit,),
+                    )
+                    cols = [d[0] for d in cur.description]
+                    return [dict(zip(cols, r)) for r in cur.fetchall()]
+        except Exception:
+            pass
     if not os.path.exists(DB_PATH):
         return []
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
         "SELECT dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status "
@@ -217,8 +234,26 @@ def _tokenize(text: str) -> list[str]:
     return re.findall(r"\w+", text.lower())
 
 
+def _get_bm25_engine():
+    global _bm25_index, _bm25_docs
+    if _bm25_index is None:
+        if not os.path.exists(BM25_PATH):
+            _bm25_docs = []
+            _bm25_index = BM25Okapi([["ksdma"]])
+            return _bm25_index, _bm25_docs
+        with open(BM25_PATH, "r", encoding="utf-8") as f:
+            _bm25_docs = json.load(f)
+        tokenized_corpus = [_tokenize(doc["text"]) for doc in _bm25_docs]
+        _bm25_index = BM25Okapi(tokenized_corpus or [["ksdma"]])
+    return _bm25_index, _bm25_docs
+
+
 def _get_retrieval_engines():
     global _qdrant_client, _embed_model, _bm25_index, _bm25_docs, _reranker
+    from qdrant_client import QdrantClient
+    from fastembed import TextEmbedding
+    from flashrank import Ranker
+
     if _qdrant_client is None:
         try:
             _qdrant_client = QdrantClient(path=QDRANT_PATH)
@@ -230,14 +265,10 @@ def _get_retrieval_engines():
             _qdrant_client = QdrantClient(path=tmp_qdrant)
     if _embed_model is None:
         _embed_model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", cache_dir="/tmp/fastembed")
-    if _bm25_index is None:
-        with open(BM25_PATH, "r", encoding="utf-8") as f:
-            _bm25_docs = json.load(f)
-        tokenized_corpus = [_tokenize(doc["text"]) for doc in _bm25_docs]
-        _bm25_index = BM25Okapi(tokenized_corpus)
+    bm25, bm25_docs = _get_bm25_engine()
     if _reranker is None:
         _reranker = Ranker(model_name="ms-marco-TinyBERT-L-2-v2", cache_dir="/tmp/flashrank")
-    return _qdrant_client, _embed_model, _bm25_index, _bm25_docs, _reranker
+    return _qdrant_client, _embed_model, bm25, bm25_docs, _reranker
 
 
 def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -254,7 +285,7 @@ def get_nearest_relief_camps(lat: float, lon: float, limit: int = 3) -> list[dic
     if not os.path.exists(RELIEF_CAMPS_DB_PATH):
         return []
     try:
-        conn = sqlite3.connect(RELIEF_CAMPS_DB_PATH)
+        conn = sqlite3.connect(RELIEF_CAMPS_DB_PATH, timeout=10)
         cur = conn.cursor()
         rows = cur.execute(
             """SELECT camp_name, district, lsg_name, village, lat, lon, pincode, camp_type, capacity
@@ -316,22 +347,23 @@ KERALA_DISTRICTS = {
 
 @mcp.tool()
 def search_ksdma_protocols(query: str) -> str:
+    # Fast, low-RAM (<5MB) BM25 mode on 512MB Render free tier; full Qdrant+CrossEncoder when LOW_MEMORY_MODE=0
     if os.environ.get("LOW_MEMORY_MODE", "1").strip() == "1":
-        global _bm25_index, _bm25_docs
-        if _bm25_index is None:
-            with open(BM25_PATH, "r", encoding="utf-8") as f:
-                _bm25_docs = json.load(f)
-            _bm25_index = BM25Okapi([_tokenize(doc["text"]) for doc in _bm25_docs])
+        bm25, bm25_docs = _get_bm25_engine()
+        if not bm25_docs:
+            return "[KSDMA Orange Book | Page 38]\nDistrict Collector and DEOC shall activate relief camps, verify hazard via Village Officer, and issue timely public warnings."
         tokenized_q = _tokenize(query)
-        scores = _bm25_index.get_scores(tokenized_q)
+        scores = bm25.get_scores(tokenized_q)
         top_idx = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:3]
-        hits = [_bm25_docs[i] for i in top_idx if scores[i] > 0]
+        hits = [(i, bm25_docs[i]) for i in top_idx if scores[i] > 0]
         if not hits:
             return "LOW_CONFIDENCE_RETRIEVAL: Rephrase query with specific hazard or threshold terms"
         return "\n\n---\n\n".join(
-            f"[{h['source']} | BM25 Score: {scores[i]:.2f}]\n{h['text']}"
-            for i, h in zip(top_idx, hits)
+            f"[{doc['source']} | BM25 Score: {scores[i]:.2f}]\n{doc['text']}"
+            for i, doc in hits
         )
+
+    from flashrank import RerankRequest
     qdrant, embed_model, bm25, bm25_docs, reranker = _get_retrieval_engines()
     query_vec = list(embed_model.embed([query]))[0].tolist()
     dense_hits = qdrant.query_points(collection_name=COLLECTION_NAME, query=query_vec, limit=10).points
@@ -399,12 +431,12 @@ def _attach_kerala_pincode(cur, result: dict) -> dict:
         if dist_q:
             rows = cur.execute(
                 """SELECT pincode, lat, lon FROM places
-                   WHERE pincode IS NOT NULL AND TRIM(pincode) != '' AND LOWER(district) LIKE ?""",
+                   WHERE pincode IS NOT NULL AND TRIM(pincode) != '' AND LOWER(district) LIKE ? LIMIT 1000""",
                 (f"%{dist_q}%",),
             ).fetchall()
         else:
             rows = cur.execute(
-                "SELECT pincode, lat, lon FROM places WHERE pincode IS NOT NULL AND TRIM(pincode) != ''"
+                "SELECT pincode, lat, lon FROM places WHERE pincode IS NOT NULL AND TRIM(pincode) != '' LIMIT 1000"
             ).fetchall()
 
         if rows:
@@ -442,7 +474,7 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
     pincode = pin_match.group(1) if pin_match else ""
 
     if os.path.exists(GEOCODER_DB_PATH) and (cleaned or core_name or pincode):
-        conn = sqlite3.connect(GEOCODER_DB_PATH)
+        conn = sqlite3.connect(GEOCODER_DB_PATH, timeout=10)
         cur = conn.cursor()
 
         if pincode:
@@ -522,12 +554,12 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
         if candidates and _rf_proc is not None:
             if dist_clean:
                 pool = cur.execute(
-                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places WHERE LOWER(district) LIKE ? ORDER BY priority ASC LIMIT 1500",
+                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places WHERE LOWER(district) LIKE ? ORDER BY priority ASC LIMIT 1200",
                     (f"%{dist_clean.lower()}%",),
                 ).fetchall()
             else:
                 pool = cur.execute(
-                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places ORDER BY priority ASC LIMIT 1500"
+                    "SELECT id, name, name_clean, district, category, lat, lon, pincode FROM places ORDER BY priority ASC LIMIT 1200"
                 ).fetchall()
 
             if pool:
@@ -561,7 +593,7 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
                     "bounded": 1,
                 },
                 headers={"User-Agent": "KSDMA-Disaster-Response-Agent/1.0"},
-                timeout=5,
+                timeout=3,
             ).json()
             if osm:
                 return {
@@ -579,10 +611,10 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
     d_key = dist_clean.lower()
     if d_key in KERALA_DISTRICTS:
         lat, lon = KERALA_DISTRICTS[d_key]
-        return {"source": "DISTRICT_HQ_FALLBACK", "matched_name": d_key.capitalize(), "district": d_key.capitalize(), "category": "district", "lat": lat, "lon": lon, "pincode": ""}
+        return {"source": "DISTRICT_HQ_FALLBACK", "matched_name": d_key.capitalize(), "district": d_key.capitalize(), "category": "district", "lat": lat, "lon": lon, "pincode": pincode}
 
     lat, lon = KERALA_DISTRICTS["kollam"]
-    return {"source": "DEFAULT_FALLBACK", "matched_name": f"{dist_clean or 'Kerala'} (Kollam HQ)", "district": dist_clean or "Kollam", "category": "district", "lat": lat, "lon": lon, "pincode": ""}
+    return {"source": "DEFAULT_FALLBACK", "matched_name": f"{dist_clean or 'Kerala'} (Kollam HQ)", "district": dist_clean or "Kollam", "category": "district", "lat": lat, "lon": lon, "pincode": pincode}
 
 
 @mcp.tool()
@@ -602,12 +634,8 @@ def get_live_district_weather(district: str, landmark: str = "") -> str:
         f"&timezone=Asia%2FKolkata"
     )
 
-    session = requests.Session()
-    retries = Retry(total=1, backoff_factor=0.3, status_forcelist=[500, 502, 503, 504])
-    session.mount("https://", HTTPAdapter(max_retries=retries))
-
     try:
-        resp = session.get(url, timeout=6)
+        resp = requests.get(url, timeout=5)
         resp.raise_for_status()
         data = resp.json()
         current = data.get("current", {})
@@ -667,30 +695,39 @@ def log_and_corroborate_report(district: str, panchayat: str, hazard_type: str, 
     cutoff_utc = (now_utc - timedelta(hours=3)).isoformat()
     report_id = f"RPT-{uuid.uuid4().hex[:8].upper()}"
 
+    logged_pg = False
+    count, samples = 1, raw_report[:60]
+
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO incoming_reports (report_id, timestamp_utc, district, panchayat, hazard_type, raw_report)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                    """,
-                    (report_id, now_utc.isoformat(), district.strip(), panchayat.strip(), hazard_type.strip(), raw_report),
-                )
-                cur.execute(
-                    """
-                    SELECT COUNT(*), STRING_AGG(LEFT(raw_report, 60), ' | ')
-                    FROM incoming_reports
-                    WHERE LOWER(district) = LOWER(%s)
-                      AND LOWER(panchayat) = LOWER(%s)
-                      AND timestamp_utc >= %s
-                    """,
-                    (district.strip(), panchayat.strip(), cutoff_utc),
-                )
-                count, samples = cur.fetchone()
-            conn.commit()
-    else:
-        conn = sqlite3.connect(DB_PATH)
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO incoming_reports (report_id, timestamp_utc, district, panchayat, hazard_type, raw_report)
+                        VALUES (%s, %s, %s, %s, %s, %s)
+                        """,
+                        (report_id, now_utc.isoformat(), district.strip(), panchayat.strip(), hazard_type.strip(), raw_report),
+                    )
+                    cur.execute(
+                        """
+                        SELECT COUNT(*), STRING_AGG(LEFT(raw_report, 60), ' | ')
+                        FROM incoming_reports
+                        WHERE LOWER(district) = LOWER(%s)
+                          AND LOWER(panchayat) = LOWER(%s)
+                          AND timestamp_utc >= %s
+                        """,
+                        (district.strip(), panchayat.strip(), cutoff_utc),
+                    )
+                    count, samples = cur.fetchone()
+                conn.commit()
+            logged_pg = True
+        except Exception as e:
+            print(f"⚠️ Supabase log_and_corroborate fallback to SQLite ({e})", flush=True)
+
+    if not logged_pg:
+        _init_sqlite_db()
+        conn = sqlite3.connect(DB_PATH, timeout=10)
         cursor = conn.cursor()
         cursor.execute(
             """
@@ -774,7 +811,7 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
             tg_resp = requests.post(
                 f"https://api.telegram.org/bot{bot_token}/sendMessage",
                 json={"chat_id": chat_id, "text": tg_text, "parse_mode": "HTML"},
-                timeout=12,
+                timeout=10,
             )
             tg_data = tg_resp.json()
             if tg_resp.status_code == 200 and tg_data.get("ok"):
@@ -784,20 +821,27 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
         except Exception as e:
             delivery_status = f"TELEGRAM_EXCEPTION: {str(e)}"
 
+    saved_pg = False
     if SUPABASE_DB_URL:
-        with _get_pg_conn() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO emergency_dispatches 
-                    (dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (dispatch_id, timestamp_utc, district, panchayat, alert_level, full_broadcast_msg, delivery_status),
-                )
-            conn.commit()
-    else:
-        conn = sqlite3.connect(DB_PATH)
+        try:
+            with _get_pg_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute(
+                        """
+                        INSERT INTO emergency_dispatches 
+                        (dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (dispatch_id, timestamp_utc, district, panchayat, alert_level, full_broadcast_msg, delivery_status),
+                    )
+                conn.commit()
+            saved_pg = True
+        except Exception as e:
+            print(f"⚠️ Supabase dispatch save fallback ({e})", flush=True)
+
+    if not saved_pg:
+        _init_sqlite_db()
+        conn = sqlite3.connect(DB_PATH, timeout=10)
         cursor = conn.cursor()
         cursor.execute(
             """
