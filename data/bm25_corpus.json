@@ -1,0 +1,954 @@
+[
+  {
+    "text": "ORANGE BOOK OF DISASTER MANAGEMENT 1 STANDARD OPERATIONS PROCEDURES (SOP) & EMERGENCY SUPPORT FUNCTIONS PLAN (ESFP)",
+    "source": "KSDMA Orange Book (Page 1)"
+  },
+  {
+    "text": "Orange Book of Disaster Management - Kerala Standard Operating Procedures & Emergency Support Functions Plan Kerala Towards a Safer State…",
+    "source": "KSDMA Orange Book (Page 3)"
+  },
+  {
+    "text": "5 Contributors Pradeep G.S Anupama N Rajeev T.R Ms. Lina Joseph Mr. Nidhin Davis Dr. Sekhar L. Kuriakose Prof. Dr. Keshav Mohan Edition Third Edition, May 2019 Second Edition, October 2016 First Edition, February 2015; Pages: 59 Published by Kerala State Emergency Operations Centre (SEOC) Kerala State Disaster Management Authority Department of Disaster Management, Govt. of Kerala Observatory Hills, Vikas Bhavan P.O, Thiruvananthapuram, Kerala, India. Pin – 695033 Email: seoc.ksdma@kerala.gov.in; Tel/Fax: +91 (0) 471 - 2364424 Web: sdma.kerala.gov.in This document is for official purposes only. All reasonable precautions have been taken by the authors to verify the information and ensure stakeholder consultation and inputs prior to publication of this document. The publisher welcomes sugge",
+    "source": "KSDMA Orange Book (Page 5)"
+  },
+  {
+    "text": "ation and ensure stakeholder consultation and inputs prior to publication of this document. The publisher welcomes suggestions for improved future editions. District Disaster Management Authorities (DDMA) shall have the freedom to augment the Standard Operating Procedures (SOP) and other guidelines herein based on local needs. DDMA’s may review the relevant SOP or any of the content herein, after every major disaster event, and any alternations that may be required to the SOPs or other contents may be brought to the notice of the publisher for consideration by the relevant bodies. This document is approved by State Executive Committee of KSDMA held on 6-05-2019 and by the Government vide GO (Rt) No. 280/2019/DMD dated 9-05-2019",
+    "source": "KSDMA Orange Book (Page 5)"
+  },
+  {
+    "text": "Government vide GO (Rt) No. 280/2019/DMD dated 9-05-2019",
+    "source": "KSDMA Orange Book (Page 5)"
+  },
+  {
+    "text": "9 Version information Third edition: Approved by the State Executive Committee of Kerala State Disaster Management Authority in its meeting held on 6-05-2019. Funded by Kerala State Disaster Management Authority. Third edition published to incorporate changes in light of Cyclone Ockhi 2017 and Kerala Floods 2018. The revised edition contains the following additional items: 1. Incorporated Incident Response System as a statutory need upto Taluk level in the State 2. Cyclone warning actions updated excluding Yellow Alert. In case of Cyclone warning for the State, Arabian Sea or areas in Indian Ocean or Bay of Bengal, fishermen warning will be given priority. 3. Standard Operating Procedure for Floods 4. Authorised the monsoon (South West and North East) preparedness & emergency response plan",
+    "source": "KSDMA Orange Book (Page 9)"
+  },
+  {
+    "text": "rating Procedure for Floods 4. Authorised the monsoon (South West and North East) preparedness & emergency response plan as a sub-document of this document Second edition: Approved by the State Executive Committee of Kerala State Disaster Management Authority in its meeting held on 20th October 2016. Funded by Kerala State Disaster Management Authority. Second edition published to incorporate changes recommended by Government and to streamline as per the approved State Disaster Management Plan, 2016. The revised edition contains the following additional items which are approved vide GO (Rt) No. 3667/2016/DMD dated 9th September 2016 in the State Disaster Management Plan: 1. Nodal departments as identified in Section 5.1 of the State Disaster Management Plan 2. Process for emergency managem",
+    "source": "KSDMA Orange Book (Page 9)"
+  },
+  {
+    "text": "1. Nodal departments as identified in Section 5.1 of the State Disaster Management Plan 2. Process for emergency management of events with and without early warning 3. Standard Operating Procedure for space debris handling 4. Standard Operating Procedure for high wave warnings 5. Standard Operating Procedure for industrial accidents and petro-chemical transportation accidents 6. Inclusion of the role of Oil Companies in the event of petrochemical accidents and petrochemical transportation accidents First edition: Approved by the State Executive Committee of Kerala State Disaster Management Authority in its meeting held on 29th January 2015. Prepared with the financial support of ‘Govt. of India (GoI) - United Nations Development Programme (UNDP) Project on Enhancing Institutional and Commu",
+    "source": "KSDMA Orange Book (Page 9)"
+  },
+  {
+    "text": "port of ‘Govt. of India (GoI) - United Nations Development Programme (UNDP) Project on Enhancing Institutional and Community Resilience to Disasters and Climate Change (2013 – 2017)’ under the Annual Working Plan of 2014.",
+    "source": "KSDMA Orange Book (Page 9)"
+  },
+  {
+    "text": "10 Contents 1. Introduction ......................................................................................................................... 12 1.1. EOC as a war room ...................................................................................................... 13 2. Organizational set-up of EOCs ............................................................................................ 13 2.1 State Emergency Operations Centre ............................................................................ 13 2.2 State Control Rooms .................................................................................................... 16 2.3 District Emergency Operations Centre ........................................................................ 18 3. Present emergency opera",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "Operations Centre ........................................................................ 18 3. Present emergency operations scenario ............................................................................... 19 3.1 Communication networks ............................................................................................ 19 3.2 Incident Response System ............................................................................................ 19 3.3 Crisis Management Group – Natural Hazards ............................................................. 21 3.4 Crisis Management Group – Anthropogenic Hazards ................................................. 21 3.5 Crisis Management Group – Mitigation of Disasters in Mines ................................... 21 3.6 Strengthenin",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "1 3.5 Crisis Management Group – Mitigation of Disasters in Mines ................................... 21 3.6 Strengthening Emergency Operations .......................................................................... 22 4. Functions of Emergency Operations Centres ...................................................................... 23 4.1 State Emergency Operations Centre – Normal time functions .................................... 24 4.2 District Emergency Operations Centre – Normal time functions ................................ 25 4.3 Emergency time functions ............................................................................................ 26 4.4 State Disaster Management Control Room .................................................................. 30 5. Minimum faciliti",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "saster Management Control Room .................................................................. 30 5. Minimum facilities required in EOCs ................................................................................. 31 5.1 State Emergency Operations Centre ............................................................................ 31 5.2 District Emergency Operations Centre ........................................................................ 31 5.3 Desk Management at EOCs during disasters ............................................................... 32 5.4 Infrastructure requirements at EOC ............................................................................. 34 6. Orange Book 2 - Monsoon Preparedness and Response Guidelines ................................... 37 7. Wa",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "........ 34 6. Orange Book 2 - Monsoon Preparedness and Response Guidelines ................................... 37 7. Warning Systems and Standard Operating Procedures ....................................................... 38 7.1 Rainfall ......................................................................................................................... 38 7.2 Flood............................................................................................................................. 41 7.3 Cyclone......................................................................................................................... 45 7.4 Tsunami ........................................................................................................................ 49 7.5 High Waves (Swell Wav",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "........................................................................................... 49 7.5 High Waves (Swell Waves, Storm Surges, Kallakadal) .............................................. 52 7.6 Landslide ...................................................................................................................... 53 7.7 Petro-chemical transportation accident ........................................................................ 54 7.8 Space Debris (Meteorites, Debris of space crafts) ....................................................... 56",
+    "source": "KSDMA Orange Book (Page 10)"
+  },
+  {
+    "text": "11 8. Maintenance of the emergency communication network .................................................... 57 8.1 Internet connectivity ..................................................................................................... 57 8.2 Telephone and Fax ....................................................................................................... 58 8.3 GSM connectivity ........................................................................................................ 58 8.4 Police VHF ................................................................................................................... 59 8.5 Satellite Phone Network of EOCs ................................................................................ 59 8.6 National Disaster Management Services...",
+    "source": "KSDMA Orange Book (Page 11)"
+  },
+  {
+    "text": "........................................................................ 59 8.6 National Disaster Management Services...................................................................... 59 8.7 Location Based Messaging Service.............................................................................. 59 9. Training requirements of the human resource at EOCs ...................................................... 60 10. References ........................................................................................................................ 62 11. Annexures ........................................................................................................................ 63 11.1 Annexure I: Emergency Support Functions Plan (ESFP), 2019 .................................. 63",
+    "source": "KSDMA Orange Book (Page 11)"
+  },
+  {
+    "text": "............... 63 11.1 Annexure I: Emergency Support Functions Plan (ESFP), 2019 .................................. 63 11.2 Annexure II: Form No. ESF-1 ..................................................................................... 78 11.3 Annexure III: Form No. ESF-2: Rate-contract fixation form ...................................... 80 11.4 Annexure IV: Form No. ESF-3 .................................................................................... 81 11.5 Timeline of development of the orange books ............................................................. 82",
+    "source": "KSDMA Orange Book (Page 11)"
+  },
+  {
+    "text": "12 1. Introduction Kerala is a multi-hazard prone state. The state is frequently ravaged by the disastrous consequences of coastal erosion, lightning, landslides, floods, drought and petro-chemical transportation related accidents. Other relatively less frequent but significant phenomenon capable of causing disastrous consequences are windfall of trees, earthquakes, intense rainfall, pest attack, forest fire, chemical transportation and storage related accidents. The high density of population of 860 people/km2 (2011 Census), narrow roads, high density of road network, density of coastal population and the general higher standard of living of the public as compared to the rest of the country are factors that increase the vulnerability of the population to disasters. The Kerala State Disast",
+    "source": "KSDMA Orange Book (Page 12)"
+  },
+  {
+    "text": "rest of the country are factors that increase the vulnerability of the population to disasters. The Kerala State Disaster Management Authority (KSDMA) was constituted in 2007 and District Disaster Management Authorities (DDMA) in 2008 as envisaged in the Disaster Management Act, 2005 (DM Act, 2005). The KSDMA has, as envisaged in the DM Act, 2005, constituted the State Executive Committee (SEC) chaired by its Chief Executive Officer (inter- alia Chief Secretary) and the executive management of the authority is vested with the Principal Secretary, Disaster Management (inter-alia State Relief Commissioner according to State DM Policy 2010). Vide GO (Ms) No. 68/2011/DMD dated 08/02/2011 a State Level Crisis Management Committee was formed for addressing natural disasters with the Chief Secre",
+    "source": "KSDMA Orange Book (Page 12)"
+  },
+  {
+    "text": "ed 08/02/2011 a State Level Crisis Management Committee was formed for addressing natural disasters with the Chief Secretary as the chairperson. Vide GO (Rt) No. 6410/2013/DMD dated 29/11/2013, the State Executive Committee of KSDMA decided to form a Crisis Management Group specifically for Anthropogenic Hazards with the Home Secretary of the state as the chairperson. A well-coordinated and unified response of various departments of the State, its agencies, the Central Government, its departments and agencies appropriate to the demands of the district administration in the management of disasters will minimize loss of time wasted in response and improve the process of recovery. Recognizing the need for such a state-level dedicated facility for disaster management, the Government of Kerala",
+    "source": "KSDMA Orange Book (Page 12)"
+  },
+  {
+    "text": "overy. Recognizing the need for such a state-level dedicated facility for disaster management, the Government of Kerala (GoK) has established the State Emergency Operating Centre (SEOC). The SEOC caters to varying levels of disasters with multi-disciplinary human resource having hands-on experience in managing major disasters, a state-of-the-art Decision Support System (DSS) and GSM, terrestrial and Satellite based audio, video and data communication network. The facility is housed in a dedicated disaster resilient building with structural lighting proofing, storage of 1 lakh liters of water, dedicated generator Levels of Disasters • L0: Normal times; focus on preparedness activities • L1: Disasters that can be managed at the district level; state and centre in ready state • L2: Disasters",
+    "source": "KSDMA Orange Book (Page 12)"
+  },
+  {
+    "text": "s activities • L1: Disasters that can be managed at the district level; state and centre in ready state • L2: Disasters that require mobilization of resources at the state level • L3: Disasters that require mobilization of resources at the national level (NDMA, 2007)",
+    "source": "KSDMA Orange Book (Page 12)"
+  },
+  {
+    "text": "13 for the EOC, dedicated UPS backup for server, video walls and workstations, ambient light controlled energy efficient LED lighting, in-house accommodation for the EOC’s dedicated staff and incident commander, office rooms, conference halls, training halls, parking and auditorium. All districts in the State have fully functional district emergency operations centres. The EOCs are part of the national emergency communication plan and is located in the State Head Quarters, Thiruvananthapuram and all District Head Quarters. At Taluk level, control rooms are operated by Land Revenue Department based on need as per the SOPs laid in this handbook. 1.1. EOC as a war room Annually the State Relief Commissioner issues monsoon preparedness circular to all stakeholder departments detailing the spec",
+    "source": "KSDMA Orange Book (Page 13)"
+  },
+  {
+    "text": "lly the State Relief Commissioner issues monsoon preparedness circular to all stakeholder departments detailing the specific roles and responsibilities and the preparedness activities expected from each department. As would be clear in the succeeding chapters, the EOCs are the nerve centres of disaster preparedness planning, early warning, emergency management, early recovery management and mitigation planning. The State EOC is housed in a multi-hazard resilient building. It is a repository of all the information and decision support system for the Responsible Officer and Incident Commander (IC). The EOC is a place where all the information from the disaster site would pour in and be compiled and processed for decision making. It provides a place for the Incident Commander and Emergency Su",
+    "source": "KSDMA Orange Book (Page 13)"
+  },
+  {
+    "text": "ur in and be compiled and processed for decision making. It provides a place for the Incident Commander and Emergency Support Function (ESF) nodal officers of departments to assemble therein as per the ESF plan (Annexure I), take stock of situation, and coordinate response during emergencies. It is also envisaged that in case the main EOC is damaged during a disaster, the IC and ESF nodal officers have already identified an alternative EOC. The State Government has started the process of constructing an Alternate SEOC (ASEOC) in the Government Secretariat, Thiruvananthapuram. 2. Organizational set-up of EOCs 2.1 State Emergency Operations Centre Established vide Section 6.8 of KSDMPo, 2010 and as provided in the National Disaster Management Guidelines - National Disaster Management Informa",
+    "source": "KSDMA Orange Book (Page 13)"
+  },
+  {
+    "text": ".8 of KSDMPo, 2010 and as provided in the National Disaster Management Guidelines - National Disaster Management Information and Communication System, 2012 based on direction vide Letter No. 05-03/2013/NDMA/CBT (Pt) dated 7th October 2013 by National Disaster Management Authority as determined by the State Executive Committee and the Government vide powers vested on it under Section 69 and Section 16 of DM Act, 2005, respectively. Recognizing the necessity of conducting and continuously updating HVRA in the state, the GoI-UNDP Disaster Risk Reduction Programme in collaboration with the Department of Disaster Management conducted a consultation workshop on 4-5 October 2010. On 20 January",
+    "source": "KSDMA Orange Book (Page 13)"
+  },
+  {
+    "text": "14 2014 the Government converted HVRA Cell as the State Emergency Operations Centre (SEOC). All administrative matters related to the SEOC are made by the State Executive Committee of KSDMA. It is also the State Drought Monitoring Cell [GO (Rt) No. 7228/2012/DMD dated 24/12/2012]. It is staffed with a multi-disciplinary scientific team, presently 31 members strong, spread over 6 districts. The SEOC implements a number of research and data collection projects and is also entrusted with the preparation of the State and District Disaster Management Plans. It also manages the GoI-UNDP project on Enhancing Institutional and Community Resilience to Disasters and Climate Change (2013–2017), Kerala. The SEOC is permitted to collect any data from any Government Institution in the state on a no cost",
+    "source": "KSDMA Orange Book (Page 14)"
+  },
+  {
+    "text": "(2013–2017), Kerala. The SEOC is permitted to collect any data from any Government Institution in the state on a no cost basis [GO (Rt) No. 3250/2011/DMD dated 29/07/2011]. Government Orders relevant to the creation and functions of SEOC are Government Order Number Purpose GO (Rt) No. 2267/2011/DMD dated 20-04-2011 Formation of Hazard, Vulnerability and Risk Assessment Cell (HVRA Cell) and approval of the Project Execution Plan GO (Rt) No. 3250/2011/DMD dated 29-07-2011 State Nodal Office for the collection, compilation and analysis of any data necessary for disaster risk assessment from all government departments and institutions on a no cost basis GO (Rt) No. 1941/2012/DMD dated 31-03-2012 Revised Project Execution Plan defining the roles and functions of HVRA Cell GO (Rt) No. 7228/2012/",
+    "source": "KSDMA Orange Book (Page 14)"
+  },
+  {
+    "text": "DMD dated 31-03-2012 Revised Project Execution Plan defining the roles and functions of HVRA Cell GO (Rt) No. 7228/2012/DMD dated 24-12-2012 Declaration as State Drought Monitoring Cell GO (Rt) No. 416/2014/DMD dated 20- 01-2014 Renaming of HVRA Cell as the State Emergency Operations Centre (SEOC) GO (Rt) No. 2167/2016/DMD dated 19-03-2016 Streamlining the functions of SEOC GO (Rt) No. 280/2019/DMD dated 9- 05-2019 Standard Operating Procedures and Emergency Supports Functions Plan and Revision of Handbook on Disaster Management The State Emergency Operations Centre is headed by State Relief Commissioner (SRC) [inter alia Principal Secretary, Disaster Management] as prescribed in the National Disaster Management Guidelines - National Disaster Management Information and Communication System",
+    "source": "KSDMA Orange Book (Page 14)"
+  },
+  {
+    "text": "ribed in the National Disaster Management Guidelines - National Disaster Management Information and Communication System, 2012. The administrative and financial functions of the SEOC are regulated by the State Executive Committee through Principal Secretary, Disaster Management as defined vide GO (Rt) No. 2167/2016/DMD dated 19-03-2016. He is inter-alia the State Incident Commander in times of Disasters. The SRC is assisted in his functions as the General Staff of the SEOC. The day-to-",
+    "source": "KSDMA Orange Book (Page 14)"
+  },
+  {
+    "text": "15 day functions of SEOC are managed by a Head, a Hazard and Risk Analyst and a trained team of Hazard Analysts. In peace time, staff of SEOC is engaged in the normal time objectives of the Centre, while in times of emergencies the staff is engaged in the emergency time objectives of the Centre as defined in this handbook. The SEOC is also the data fusion centre and has high end Geographic Information Systems and Satellite Image Processing facilities, satellite-based communication, satellite phones and multi-channel terrestrial communications systems including GSM, 4G and broadband internet connectivity. The present staff of SEOC is: Sl. No Designation – Scientific Posts Strength 1 Head 1 2 Hazard and Risk Analyst 1 3 State Project Officer 1 4 Hazard Analysts 8 5 System Administrator 1 6 R",
+    "source": "KSDMA Orange Book (Page 15)"
+  },
+  {
+    "text": "Strength 1 Head 1 2 Hazard and Risk Analyst 1 3 State Project Officer 1 4 Hazard Analysts 8 5 System Administrator 1 6 Research Associate 1 7 Field Assistant 1 Designation – Non-scientific Posts 1 Office Manager 1 2 Finance Manager 1 3 Multi-tasking Officers 3 4 Office Attendant 1 5 Driver 1 • Tele/Fax: +91 (0) 471 – 2364424 • Mobile & WhatsApp: +91 (0) 9446568222, 9446580222 • Email: seoc.gok@gmail.com, seoc.ksdma@kerala.gov.in • Website: sdma.kerala.gov.in • Functioning hours: 24 x 7 Objectives of SEOC • Conduct and regularly update the HVRA of the state • Prepare the State and District DM Plans • Conceptualize and implement hazard early warning systems • Create and maintain the disaster database of the state • Undertake research projects on topics relevant to disaster risk reduction • F",
+    "source": "KSDMA Orange Book (Page 15)"
+  },
+  {
+    "text": "ntain the disaster database of the state • Undertake research projects on topics relevant to disaster risk reduction • Foster research collaboration with external agencies • Emergency Coordination • Preparation of calamity memoranda for submission to Government of India",
+    "source": "KSDMA Orange Book (Page 15)"
+  },
+  {
+    "text": "16 SEOC has published the following and are accessible via sdma.kerala.gov.in: 1 Hazard Susceptibility Maps of the State 2 Handbooks on Disaster Management and Standard Operating Procedures 3 Detailed investigation reports, particularly on anomalous natural phenomenon 4 Scientific research 5 Calamity memoranda 6 State and District Disaster Management Plans 7 Information Brochures 8 Braille brochures 9 Audio brochures 10 Video brochures 11 Sign Language Video brouchers 2.2 State Control Rooms According to the Kerala State Disaster Management Policy, 2010 (SDMA Policy, 2010), section 6.5 and the Kerala State Disaster Management Plan, 2016, Section 5.1, nodal departments have been identified for undertaking disaster risk reduction functions related to the respective disasters. According to Se",
+    "source": "KSDMA Orange Book (Page 16)"
+  },
+  {
+    "text": "e been identified for undertaking disaster risk reduction functions related to the respective disasters. According to Section 6.8 of SDM Policy, 2010 – Emergency Operations Centres, “all nodal departments are to establish control rooms in the event of disasters”. Two major departments that have to work in tandem for effective disaster response are the Department of Revenue and the Department of Home. The control rooms of these departments function under the administrative control of the respective Department Heads, they being Commissioner Land Revenue and the Director General of Police, respectively. The Control Rooms of Revenue and Home function 24 hours. The Department of Fisheries operates a 24 x 7 control room in their headquarters and all districts to coordinate during fishing vessel",
+    "source": "KSDMA Orange Book (Page 16)"
+  },
+  {
+    "text": "of Fisheries operates a 24 x 7 control room in their headquarters and all districts to coordinate during fishing vessel accidents that frequently occur in the sea. Nodal Departments as identified in Section 5.1 of the State Disaster Management Plan 2016 Sl. No Category Type Preparedness Response Recovery Mitigation 1 Natural Hazards Flood WR LR LR WR 2 Landslides LSG LR LR LSG 3 Drought WR LR LR LSG & Agri 4 Coastal hazards WR LR LR WR 5 Wind LSG LR LR LSG 6 Lightning LSG LR LR LSG 7 Earthquakes LSG LR LR LSG 8 Human epidemics HS HS HS HS 9 Plant disease epidemics and AGD AGD AGD AGD",
+    "source": "KSDMA Orange Book (Page 16)"
+  },
+  {
+    "text": "17 pest attack on crops 10 Avian epidemics AH AH AH AH 11 Animal epidemics AH AH AH AH 12 Pest attack of human habitations AGD AGD AGD AGD 13 Forest Fire FD FD FD FD 14 Meteorite/asteroid impacts LR LR LR LR 15 Soil Piping LSG LR LR LSG 16 Heat wave/sunburn/sun stroke LR & LD HS HS LR & LD 17 Natural background radiation HS HS HS HS 1 Anthropogenic Hazards Stampedes P P P P 2 Fire cracker accidents LR & P P & FS P & FS LR 3 Petro-chemical transportation accidents P & OC P & OC P & OC P & OC 3 Industrial accidents PB & FB PB & FB PB & FB PB & FB 4 Dam break KSEB/WR KSEB/WR KSEB/W R KSEB/WR 5 Dam spillway operation related floods & accidents KSEB/WR KSEB/WR KSEB/W R KSEB/WR 6 Oil spill PB & OC PB & OC PB & OC PB & OC 7 Road accidents involving civilian transport vehicles P P P P 8 Human indu",
+    "source": "KSDMA Orange Book (Page 17)"
+  },
+  {
+    "text": "6 Oil spill PB & OC PB & OC PB & OC PB & OC 7 Road accidents involving civilian transport vehicles P P P P 8 Human induced forest fire FD FD FD FD 9 Human-animal conflicts FD & LSG FD & LSG FD & LSG FD & LSG 10 Fire accidents in buildings and market places LSG & FS LSG & FS LSG & FS LSG & FS 11 Boat capsizing TD, IND & KWTC TD, IND & KWTC TD, IND & KWTC TD, IND & KWTC 12 Accidental drowning SYW & TD FS FS SYW & TD 13 Building collapse LSG & PWD FS FS LSG & PWD 14 Hooch accident E E E E 15 Air accidents AAI AAI AAI AAI 16 Rail accidents IR IR IR IR 17 Terrorism, riots and Naxalite attacks P P P P",
+    "source": "KSDMA Orange Book (Page 17)"
+  },
+  {
+    "text": "18 18 Nuclear and radiological accidents RS & BARC RS & BARC RS & BARC RS & BARC 19 Space debris impacts P P P P 20 Biological accidents HS, FSa HS, FSa HS, FSa HS, FSa 21 Occupational hazards and recreational-area related hazards LSGD, LD & TD LSGD, LD & TD LSGD, LD & TD LSGD, LD & TD 22 Accidents in Armed Forces premises and assets AF AF AF AF Disaster occurring outside the state premises in which tourists from Kerala of non-residential Keralaites are affected SDMA of the Respective State and NORKA As decided by SEC or KSDMA AAI: Airport Authority of India; AF: Armed Forces (Indian Army, Navy, Air Force, Coast Guard, Indo- Tibetan Board Police, Central Reserve Police Force; Defence Security Corps); AG: Agriculture Department; AH: Animal Husbandry; BARC: Baba Atomic Research Centre; E: Ex",
+    "source": "KSDMA Orange Book (Page 18)"
+  },
+  {
+    "text": "rce; Defence Security Corps); AG: Agriculture Department; AH: Animal Husbandry; BARC: Baba Atomic Research Centre; E: Excise Department; FB: Factories and Boilers Department; FD: Forest Department; FS: Fire and Rescue Services; FSa: Food Safety; HS: Health Services; IND: Inland Navigation Department; IR: Indian Railway; KSEB: Kerala State Electricity Board Ltd.; KWTC: Kerala Water Transport Corporation; LD: Labour Department; LR: Land Revenue Department; LSG: Local Self-Government; P: Police; WR: Water Resources Department; OC: Oil Companies; PB: Pollution Control Board; PWD: Public Works Department; RS: Radiation Safety Department; SYW: Sports & Youth Welfare Department; TD: Tourism Department 2.3 District Emergency Operations Centre The DEOC is under the direct control of District Incide",
+    "source": "KSDMA Orange Book (Page 18)"
+  },
+  {
+    "text": "TD: Tourism Department 2.3 District Emergency Operations Centre The DEOC is under the direct control of District Incident Commander. Day-to-day administration of the DEOC is delegated to the Deputy Collector (Disaster Management) [Deputy Collector (DM)] in Thiruvananthapuram, Pathanamthitta, Alappuzha, Ernakulam, Thrissur, Malappuram, Kozhikode and Kannur districts and to the Additional District Magistrate (ADM) in Kollam, Kottayam, Idukki, Palakkad, Wayanad and Kasargod. The DEOCs function 24 hours. The first dedicated district emergency operations centre with 24 hours staff from Revenue, Police and Fire & Rescue with a full-time medical doctor on-call started functioning at Alappuzha district on 5th September 2014. Presently all DDMAs have operation District Emergency Operations Centre.",
+    "source": "KSDMA Orange Book (Page 18)"
+  },
+  {
+    "text": "ng at Alappuzha district on 5th September 2014. Presently all DDMAs have operation District Emergency Operations Centre.",
+    "source": "KSDMA Orange Book (Page 18)"
+  },
+  {
+    "text": "19 3. Present emergency operations scenario 3.1 Communication networks According to DM Act, 2005, Section 22 (2) p, the State Executive Committee shall “ensure that communication systems are in order”. Keeping communication system in order even during the most adverse circumstances would be one of the main functions of the EOC. The KSDMA had, based on the First and Second editions of this handbook provided funds to all District EOCs for ensuring required facilities. Currently available systems are: Communication Type SEOC DEOC Dedicated Mobile Phone Yes Yes Optical Fibre Internet Yes Yes Land phone/Hot Line Yes Yes VSAT Module Yes Wayanad, Ernakulam and Idukki Satellite Phone Yes Yes Police Wireless No Yes WhatsApp Groups of Stakeholders Yes Yes Facebook Yes Yes Twitter Yes No Dedicated Em",
+    "source": "KSDMA Orange Book (Page 19)"
+  },
+  {
+    "text": "hone Yes Yes Police Wireless No Yes WhatsApp Groups of Stakeholders Yes Yes Facebook Yes Yes Twitter Yes No Dedicated Email Yes Yes Dedicated Fax Yes Yes HAM Radio Based on need Based on need You Tube Channel Yes No Location based messaging system No No Further, as a best practice, prior to the monsoon season, standard directions are issued to Department of Telecommunication (Deputy Director General, TERM, Kochi) representative in the State to ensure the availability and readiness of Communication on Wheels platform for immediate movement to sites where severe destruction has occurred due to disaster. It is widely noted that communication systems are the first to be affected in the event of a calamity. This is owing to multiple reasons including damages to communication infrastructure and",
+    "source": "KSDMA Orange Book (Page 19)"
+  },
+  {
+    "text": "ted in the event of a calamity. This is owing to multiple reasons including damages to communication infrastructure and the high rate of traffic that may arise due to affected parties attempting to seek for rescue. In order to ensure un-interrupted communication, the KSDMA has provided satellite phones to all District Emergency Operations Centres. 3.2 Incident Response System While Incident Response System as laid in National Disaster Management Guidelines – Incident Response System, 2010 is practiced loosely, in times of emergencies such as the Kerala Floods 2018, it is noted that the organised nature of emergency response is occasionally not practiced resulting in field level confusions. The IRS at the State level is notified herein under. The District Disaster Management Authorities sha",
+    "source": "KSDMA Orange Book (Page 19)"
+  },
+  {
+    "text": "level confusions. The IRS at the State level is notified herein under. The District Disaster Management Authorities shall notify the IRS at District and Taluk level. It",
+    "source": "KSDMA Orange Book (Page 19)"
+  },
+  {
+    "text": "20 is necessary to ensure that such IRS training is provided to officers upto Taluk level for management of emergencies. KSDMA will provide training on IRS to the IRS notified officers every year in the month of April-May. The officers with designated functions for IRS at the State and District Level will be: State Level Sl. No IRS Designation Officer 1 Responsible Officer (RO) Chief Executive Officer of SDMA (Chief Secretary) 2 Incident Commander (IC) State Relief Commissioner (Principal Secretary, DM) 3 Alternate Incident Commander (AIC) One of the members of the State Executive Committee as decided by the RO to replace IC after 8 hours of continuous work 4 Deputy Incident Commander (DIC) Commissioner Land Revenue or Secretary level officer nominated by IC based on need from time to time",
+    "source": "KSDMA Orange Book (Page 20)"
+  },
+  {
+    "text": "ent Commander (DIC) Commissioner Land Revenue or Secretary level officer nominated by IC based on need from time to time 5 Operations Section Chief (OSC) Additional Director General of Police nominated by State Police Chief 6 Logistics Section Chief (LSC) Additional Transport Commissioner nominated by Transport Commissioner 7 Planning Section Chief (PSC) Director, Fire and Rescue Services nominated by Director General, Fire & Rescue Services 8 Liaison Officer (LO) Head, State EOC (Alternated by the Chief Manager, SDMA after 8 hours of continuous work) 9 Safety Officer (SO) Additional Director, Health Services nominated by Director, Health Services 10 Media Officer (MO) Additional Director, I & PRD nominated by Director, I & PRD District Level 1 Responsible Officer (RO) Chairperson, DDMA (D",
+    "source": "KSDMA Orange Book (Page 20)"
+  },
+  {
+    "text": "ditional Director, I & PRD nominated by Director, I & PRD District Level 1 Responsible Officer (RO) Chairperson, DDMA (District Collector) 2 Incident Commander (IC) Chief Executive Officer, DDMA (Deputy Collector, DM/ADM) 3 Deputy Incident Commander (DIC) Assistant Development Commissioner (General) or District Planning Officer 4 Operations Section Chief (OSC) A Dy. SP nominated by District Police Chief 5 Logistics Section Chief (LSC) Regional Transport Officer nominated by RO 6 Planning Section Chief (PSC) Assistant Divisional Fire Officer nominated by District Fire Officer 7 Safety Officer (SO) A Medical Officer nominated by District Medical Officer 8 Media Officer (MO) Information Officer (I & PRD) nominated by District Information Officer 9 Liaison Officer (LO) Junior Superintendent, N",
+    "source": "KSDMA Orange Book (Page 20)"
+  },
+  {
+    "text": "Information Officer (I & PRD) nominated by District Information Officer 9 Liaison Officer (LO) Junior Superintendent, Natural Calamity 10 Information Officer (IO) Hazard Analyst, DEOC Taluk Level 1 Responsible Officer (RO) Deputy Collector or equivalent nominated by Chairperson, DDMA 2 Incident Commander (IC) Tahasildar of the Taluk 3 Deputy Incident Commander (DIC) Block Development Officer nominated by Assistant Development Commissioner 4 Operations Section Chief (OSC) A Circle Inspector of Police nominated by District Police Chief 5 Logistics Section Chief (LSC) Motor Vehicles Inspector nominated by Regional Transport Officer",
+    "source": "KSDMA Orange Book (Page 20)"
+  },
+  {
+    "text": "21 6 Planning Section Chief (PSC) Station Officer, Fire and Rescue Services nominated by District Fire Officer 7 Safety Officer (SO) A Medical Officer nominated by District Medical Officer 8 Media Officer (MO) Information Officer nominated by District Information Officer (I & PRD) 9 Liaison Officer (LO) A suitable Village Officer equivalent from the Taluk Office nominated by Tahasildar 10 Information Officer (IO) A suitable Village Officer equivalent from the Taluk Office nominated by Tahasildar Every officer should be matched with an alternate officer to ensure that none of the officers have to work more than 12 hours a day. This needs to be ensured by the Safety Officers strictly. The staff of SEOC and the Department of Disaster Management in the Government will work as the General Staff",
+    "source": "KSDMA Orange Book (Page 21)"
+  },
+  {
+    "text": "s strictly. The staff of SEOC and the Department of Disaster Management in the Government will work as the General Staff of the State Relief Commissioner in times of emergencies. 3.3 Crisis Management Group – Natural Hazards The State Executive Committee of KSDMA is the State Level Crisis Management Group for Natural Hazards vide GO (Ms) No. 68/2011/DMD dated 08-02-2011. The CMG shall meet once in 3 months. At the District Level, the DDMA will be the Crisis Management Group for natural hazards. DDMA may invite necessary officers and/or consultants to the Crisis Management Committee depending on the type of disaster. 3.4 Crisis Management Group – Anthropogenic Hazards The State Level Crisis Management Group for Anthropogenic Hazards vide GO (Rt) No. 6410/2013/DMD dated 29-11-2013 is: Sl. No",
+    "source": "KSDMA Orange Book (Page 21)"
+  },
+  {
+    "text": "State Level Crisis Management Group for Anthropogenic Hazards vide GO (Rt) No. 6410/2013/DMD dated 29-11-2013 is: Sl. No Designation Role 1 Additional Chief Secretary, Home and Vigilance Chairman 2 Additional Chief Secretary, Revenue and Disaster Management Member 3 State Police Chief Convener 4 Inspector General of Police, Intelligence Member 5 Commandant General, Fire & Rescue Services Member 6 Commandant, State Disaster Response Force Member 7 Head (Scientist), State Emergency Operations Centre Member 8 Director, Institute of Land and Disaster Management Member Anthropogenic hazards that falls under the preview of this CMG includes all the anthropogenic hazards identified in the State Disaster Management Plan. At the District Level, the DDMA will be the Crisis Management Group for natur",
+    "source": "KSDMA Orange Book (Page 21)"
+  },
+  {
+    "text": "ied in the State Disaster Management Plan. At the District Level, the DDMA will be the Crisis Management Group for natural hazards. DDMA may invite necessary officers and/or consultants to the Crisis Management Committee depending on the type of disaster. 3.5 Crisis Management Group – Mitigation of Disasters in Mines The Crisis Management Group for Mitigation of Disaster in Mines vide GO (Rt) No. 542/14/ID dated 26-05-2014 is: Sl. No Designation Role",
+    "source": "KSDMA Orange Book (Page 21)"
+  },
+  {
+    "text": "22 1 Principal Secretary, Industries Department Chairman 2 Secretary, Disaster Management Department Member 3 State Police Chief or his representative Member 4 Director General of Fire & Rescue Services Member 5 Director, Health Services Member 6 Director, Mining and Geology Nodal Officer & Member District Level 1 District Collector Chairman 2 District Police Chief Member 3 District Fire & Rescue Officer Member 4 District Medical Officer Member 5 District Geologist Convenor 3.6 Strengthening Emergency Operations The State Disaster Management Plan, 2016 in Section 8.7 has identified the ‘Strengthening of State and District Emergency Operations Centres’ as one of the seven priorities of the State in the period 2017-22. This handbook details the functions of state and district emergency opera",
+    "source": "KSDMA Orange Book (Page 22)"
+  },
+  {
+    "text": "priorities of the State in the period 2017-22. This handbook details the functions of state and district emergency operations centres and includes: 1) Functions of Emergency Operations Centres; 3) Minimum facilities required in Emergency Operations Centres; 4) Training requirements of human resource at EOCs; 5) Maintenance of communication network and 6) Emergency Support Functions Plan.",
+    "source": "KSDMA Orange Book (Page 22)"
+  },
+  {
+    "text": "23 4. Functions of Emergency Operations Centres The EOCs have specific roles in each stage of the disaster management cycle (Figure 1). Section 38, 2 (h) of the DM Act, 2005 states that it is the responsibility of the State Government to “establish adequate warning system up to the level of vulnerable group”. Early Warning Dissemination is one of the most important roles of EOC. The flow of early warning in the State is as per the diagram in Figure 2. The EOC utilizes Information and Communication Technology (ICT) tools and various other modes available for transmission of early warning to the vulnerable groups and also activate the responders. During the normal times it maintains a systematic database of the resources available, important phone numbers, names and addresses of important go",
+    "source": "KSDMA Orange Book (Page 23)"
+  },
+  {
+    "text": "maintains a systematic database of the resources available, important phone numbers, names and addresses of important government and non-government officials, international bodies, NGOs. During crisis it is expected to function as a center for decision making and help flow of information horizontally and vertically to the respected departments and districts for smoother relief operations. In the Emergency Operation Centre, all the major activities will be distributed among the officials of the nodal departments responsible for emergency support functions to ensure accountability, proper information, assimilation and record keeping. This will also help in easy coordination and reporting to the State/District Incident Commander. At every instance, the emergency powers, functions and discreti",
+    "source": "KSDMA Orange Book (Page 23)"
+  },
+  {
+    "text": "and reporting to the State/District Incident Commander. At every instance, the emergency powers, functions and discretionary powers of the chairpersons of the SDMA [Section 18 (3) of DM Act, 2005], SEC [Section 20 (3) of DM Act, 2005] and DDMAs [Section 34 of DM Act, 2005] will prevail over any of the guidelines and procedures laid out herein. The activities of EOCs can be classified as normal time and emergency time activities. However, the chain of command and control shall be preserved through EOCs and it shall be the nerve centre of decision making. Every instruction issued and action taken against each instruction shall be complied by the respective EOCs after the crisis situation pass off and these event reports shall be documented and reviewed by the Authority at the appropriate le",
+    "source": "KSDMA Orange Book (Page 23)"
+  },
+  {
+    "text": "risis situation pass off and these event reports shall be documented and reviewed by the Authority at the appropriate level; by SEC at the State level and by DDMA at the district level. All emergency operations facilities in the state have normal time functions. Disaster Management Cycle",
+    "source": "KSDMA Orange Book (Page 23)"
+  },
+  {
+    "text": "24 4.1 State Emergency Operations Centre – Normal time functions During normal times, the SEOC functions under the Head (Scientist), SEOC in the administrative control of the Principal Secretary, Revenue and Disaster Management. ▪ Advice the Government in the effective implementation of National Disaster Management Act, 2005 ▪ Prepare and provide technical and scientific advisories to the KSDMA and the Government on matters related to disaster management ▪ Prepare and update the State Disaster Management Plan based on departmental plans of nodal departments ▪ Conduct and regularly update the hazard, vulnerability and risk assessment of the state ▪ Conceptualization, implementation and upkeep of hazard early warning systems ▪ Concurrent and round the clock assessment of hydro-meteorological",
+    "source": "KSDMA Orange Book (Page 24)"
+  },
+  {
+    "text": "mentation and upkeep of hazard early warning systems ▪ Concurrent and round the clock assessment of hydro-meteorological data received from nodal departments ▪ Create and maintain the disaster database of the state ▪ Undertake research projects on topics relevant to disaster risk reduction ▪ Ensure proper functioning of multi-channel alternate communication systems ▪ Foster research collaboration and avail funding for research works from national and international organizations, universities and funding agencies ▪ Issue warnings to district administrations and if necessary to public based on predefined thresholds of environmental variables (rainfall, water level, seismological inputs, wave height etc.) and specific warnings from Indian Meteorological Department (IMD), Central Water Commiss",
+    "source": "KSDMA Orange Book (Page 24)"
+  },
+  {
+    "text": "gical inputs, wave height etc.) and specific warnings from Indian Meteorological Department (IMD), Central Water Commission (CWC), Geological Survey of India (GSI), Indian National Centre for Ocean Information Services (INCOIS), National Centre for Earth Science Studies (NCESS), National Emergency Operations Centre (NEOC) etc. ▪ Develop standard operating procedures with the help of competent organizations ▪ Ensure timely preparation and updation of departmental plans of nodal departments through the Government ▪ Advice the government in appropriately allocating financial and hardware resources available for disaster risk reduction Competent agencies for issuing warnings • IMD: Weather warnings • CWC: Flood warnings • GSI/NCESS: Landslide warnings • INCOIS/NCESS: High wave & tsunami • NEOC",
+    "source": "KSDMA Orange Book (Page 24)"
+  },
+  {
+    "text": "• IMD: Weather warnings • CWC: Flood warnings • GSI/NCESS: Landslide warnings • INCOIS/NCESS: High wave & tsunami • NEOC/SEOC: Any of the above • District EOC/District Collector: Events without precursors (eg., accidents/earthquakes/terror attacks) • Government: Any of the above",
+    "source": "KSDMA Orange Book (Page 24)"
+  },
+  {
+    "text": "25 ▪ Advice the government in disaster management policy formulation and planning ▪ Advice in undertaking any steps for disaster risk reduction as deemed appropriate given the concurrent status of environmental variables and early warnings, if any, received from appropriate agencies ▪ Coordinate with various agencies for capacity building of stakeholders in disaster risk reduction and maintain a detailed inventory of trained human resource ▪ Monitor preparedness measures undertaken at the district levels including simulation exercises undertaken by various departments ▪ Update the Indian Disaster Resource Network as and when the State/District Disaster Management Plans are revised ▪ Conduct specific investigations on matters related to disaster risk reduction voluntarily or based on direct",
+    "source": "KSDMA Orange Book (Page 25)"
+  },
+  {
+    "text": "e revised ▪ Conduct specific investigations on matters related to disaster risk reduction voluntarily or based on direction from appropriate competent authorities and furnish specific recommendations for disaster risk reduction to the Government for implementation ▪ Ensure timely meetings of SEC and SDMA for appropriate administrative decision making related to disaster risk reduction 4.2 District Emergency Operations Centre – Normal time functions Similar to SEOC, the DEOCs also have normal time functions. The DEOC is entrusted with the following functions: Normal time functions During normal times, the DEOC will function under the control of Deputy Collector (DM)/ADM as available in the district. • Prepare and update District Disaster Management Plans based on departmental plans of nodal",
+    "source": "KSDMA Orange Book (Page 25)"
+  },
+  {
+    "text": "available in the district. • Prepare and update District Disaster Management Plans based on departmental plans of nodal departments Sources of data and process flow at SEOC",
+    "source": "KSDMA Orange Book (Page 25)"
+  },
+  {
+    "text": "26 • Monitor the preparation and timely updation of district level departmental plans of nodal departments • Monitor the preparation and timely updation of block level, panchayath level and urban area level disaster preparedness plans • Ensure updation of district level resource inventory • Communication of early warnings issued by competent agencies to the appropriate district level authorities of Police, Fire & Rescue Services, Health, PWD, Irrigation and KSEB and to Tahasildars and Village Officers of the hazard prone villages in the district as specifically issued by SEOC • Compilation of daily calamity report from the district authorities of nodal departments and village offices • Communication of specific directions issued by competent agencies to appropriate levels in the district •",
+    "source": "KSDMA Orange Book (Page 26)"
+  },
+  {
+    "text": "lage offices • Communication of specific directions issued by competent agencies to appropriate levels in the district • Act as the secretariat of the DDMA • Advice the District Level Incident Commander in appropriately allocating financial resources available to the district for disaster risk reduction 4.3 Emergency time functions Response process begins as soon as it becomes apparent that a disastrous event is imminent and lasts until the disaster is declared to be over. 1. Response is triggered when an authenticated early warning or information on occurrence of disaster is received at the DEOC or SEOC as the case may be 2. On receipt of alert/early warning or information about onset of disaster, District Collector or State Relief Commissioner assumes the role of District Incident Comman",
+    "source": "KSDMA Orange Book (Page 26)"
+  },
+  {
+    "text": "on about onset of disaster, District Collector or State Relief Commissioner assumes the role of District Incident Commander (IC) for L1 or L2 level disaster respectively, as the case may be 3. Immediate access to the disaster site through various means of communications such as mobiles, satellite phones, wireless communication and hotline shall be attempted 4. The EOCs will continue to operate in Emergency Time Mode as long as the need for emergency relief and operations continue 5. Flow of information will be regulated as given in figures below for events with and without early warning 6. Early warnings issued by competent agencies will be verified and cross checked against past history of occurrence by SEOC before issuing it to media for public dissemination. SEOC will issue the followin",
+    "source": "KSDMA Orange Book (Page 26)"
+  },
+  {
+    "text": "nst past history of occurrence by SEOC before issuing it to media for public dissemination. SEOC will issue the following warnings to media: ▪ INCOIS Ocean High Wave Alerts: All high wave alerts of >3 m will be issued to media",
+    "source": "KSDMA Orange Book (Page 26)"
+  },
+  {
+    "text": "27 ▪ INCOIS Tsunami alerts will be issued as is to media if applicable for Kerala ▪ ISGN/SEOC Seismic Event reports of >3 M will be provided to media ▪ IMD Rainfall warnings: All warnings starting from Heavy Rainfall Warning onwards will be issued to media ▪ IMD Wind warnings: All wind warnings of >30 km/hr will be issued to media 7. The levels of disasters have been categorized as L0, L1, L2 and L3 in the ESFP 2019 (Annexure 1) for organizing the responsibility of preparedness, enforcement of safety regulations and response, based on the ability of various authorities to deal with them. a. L0 denotes normal times which are expected to be utilized for close monitoring, documentation, prevention, mitigation and preparatory activities. Nodal departments as identified in Section 5.1 of this d",
+    "source": "KSDMA Orange Book (Page 27)"
+  },
+  {
+    "text": "cumentation, prevention, mitigation and preparatory activities. Nodal departments as identified in Section 5.1 of this document will be responsible for monitoring, documentation, prevention, mitigation and preparatory activities including disaster response planning as per the departmental disaster management plans and the ESFP, 2019 b. L1 specifies disasters that can be managed at the district level, however, the state and centre will remain in readiness to provide assistance if needed. All hazard events that results in the loss of life of at-least five (5) individuals or which injures at-least ten (10) individuals or which affects a complete Grama Panchayath/Municipality/City Corporation will be considered as L1 events and the district nodal officers for disaster management of the respect",
+    "source": "KSDMA Orange Book (Page 27)"
+  },
+  {
+    "text": "/City Corporation will be considered as L1 events and the district nodal officers for disaster management of the respective nodal department shall ensure adequate response through the District Emergency Operations Centers. Services of Central Forces shall not be availed for managing such events unless otherwise deemed absolutely necessary c. L2 specifies disaster situations that may require assistance and active participation of the state, and the mobilization of resources at the state level. All disastrous events that results in the loss of life of at-least ten (10) individuals or which injures at-least twenty (20) individuals or which affects a Grama Panchayath/Municipality/City Corporation will be considered as L2 events and the State Authority will facilitate necessary support for emer",
+    "source": "KSDMA Orange Book (Page 27)"
+  },
+  {
+    "text": "lity/City Corporation will be considered as L2 events and the State Authority will facilitate necessary support for emergency response by availing the services of central forces such as Army, Navy, Airforce, Coast Guard, Indo-Tibetan Boarder Police, Defence Security Corps, Central Industrial Security Force, Border Security Force, Central Reserved Police Force and National Disaster Response Force if demanded by the DIC. The state nodal officers for disaster management of the respective nodal department shall ensure adequate response through the State Emergency Operations Center. The Chairman of DDMA may decide",
+    "source": "KSDMA Orange Book (Page 27)"
+  },
+  {
+    "text": "28 whether to raise the response to a particular event to the State and treat it as an L2 event. However, the decision of the Responsible Officer and/or State Incident Commander (Chief Secretary and/or Principal Secretary, Disaster Management) and the Chairman of KSDMA will be final in whether to accept the request or not to raise an event as L2 and extend the support of central forces to the district d. L3 disaster situations arise from large-scale disasters where districts and the state may not have the capacity to respond adequately and require assistance from the central government for reinstating the state and district machinery. Management of L3 disaster response will be regulated by the Crisis Management Plan 2016 (Part 1), Ministry of Home Affairs (MHACMP, 2016) 8. ESFP 2019 will b",
+    "source": "KSDMA Orange Book (Page 28)"
+  },
+  {
+    "text": "ll be regulated by the Crisis Management Plan 2016 (Part 1), Ministry of Home Affairs (MHACMP, 2016) 8. ESFP 2019 will be applicable to all disaster events with the loss of life of at-least five (5) individuals or injures to at-least ten (10) individuals or which affects 50% of the area of a Grama Panchayath/Municipality/City Corporation or threatening disaster situations that require relocation to temporary camps 9. The SEOC will be staffed and operated as the situation dictates. When emergency situation is declared, operations of SEOC will be supported by senior officers from line departments and central government agencies in addition to the general staff of SEOC; private sector and volunteer organizations may be used to provide information, data and resources to cope with the situation",
+    "source": "KSDMA Orange Book (Page 28)"
+  },
+  {
+    "text": "ate sector and volunteer organizations may be used to provide information, data and resources to cope with the situation. Once SEOC is activated and information is passed on to concerned departments, the state nodal officer of the departments shall reach SEOC within 30 minutes 10. At the district level, all operations will be commanded and controlled by the District Responsible Officer (DRO) though the DEOC. All members of IRS are to be present in the DEOC once an emergency situation is declared by the DRO. Services of the nodal department shall be extended through the district departmental nodal officer to DEOC within 30 minutes once the services of the district departmental nodal officer is requested by the DEOC 11. At the site of the disaster, the senior most uniformed officer of the re",
+    "source": "KSDMA Orange Book (Page 28)"
+  },
+  {
+    "text": "ntal nodal officer is requested by the DEOC 11. At the site of the disaster, the senior most uniformed officer of the responding forces will be the Onsite Incident Commander (OIC). The Onsite Incident Commander will report to the District Incident Commander directly 12. OIC will make all emergency decisions at the site in consensus with the DRO and DIC. 13. OIC shall have the delegated powers under Section 34 of the DM Act, 2005 in the respective area of operation",
+    "source": "KSDMA Orange Book (Page 28)"
+  },
+  {
+    "text": "29 14. The OIC shall report to the DEOC as frequently as possible and take orders from the DIC 15. The DEOC shall, every 1 hour, update the SEOC regarding the status of activities and take order from the SEOC 16. Services of National Disaster Response Force will be requested as per NDRFSOP, 2015 17. The DIC will coordinate and control resources of the District and those provided by the State when L2, or by the Nation when L3, events occur 18. All Central Forces shall report directly to the SEOC as frequently as possible regarding the status of activities 19. It will be the responsibility of the DEOCs to communicate emergency and disaster information via telephone, FAX, SMS or email to SEOC so as to trigger interdepartmental coordination and inform and avail the services of departmental nod",
+    "source": "KSDMA Orange Book (Page 29)"
+  },
+  {
+    "text": "S or email to SEOC so as to trigger interdepartmental coordination and inform and avail the services of departmental nodal officers. The contact details are: Email: seoc.gok@gmail.com, Fax: 0471-2364424, Telephone: 0471-2364424, Mobile: 9446568222, 9446580222. 20. Information regarding warnings and emergencies will be disseminated by all possible media through SEOC and DEOC as deemed appropriate 21. Coordination with surrounding States is essential when an event having impacts beyond State boundaries occur. The SRO or the SIC will have the powers for official interactions and discussions with neighboring states and decision making in matters relating to disaster management involving neighboring States 22. All nodal departments have to prepare Departmental DM Plans in accordance with the gu",
+    "source": "KSDMA Orange Book (Page 29)"
+  },
+  {
+    "text": "t involving neighboring States 22. All nodal departments have to prepare Departmental DM Plans in accordance with the guidelines provided as Annexure 9 of the State Disaster Management Plans 2016 23. Departments, agencies and organizations assigned either primary or supporting responsibilities in the ESFP, 2019 must develop departmental plans in order to undertake the emergency supports function assigned to them 24. When local resources prove to be inadequate during emergency operations, request for assistance will be made to the State and the State shall seek the assistance of Departments, Institutions or Organizations under Government of India in accordance with the MHACMP, 2016 25. The State EOC will coordinate with other State’s EOCs, National ERC, agencies of the Govt. of India like I",
+    "source": "KSDMA Orange Book (Page 29)"
+  },
+  {
+    "text": "CMP, 2016 25. The State EOC will coordinate with other State’s EOCs, National ERC, agencies of the Govt. of India like Indian Meteorological Department, Central Water Commission, Indian National Centre for Ocean Information Services to maintain up-to-date information concerning potential heavy/very heavy rainfall, cloud bursts, cyclones, flooding, tsunami etc. As appropriate, such information will be provided to the citizens of the State that may be affected by the event SIC: State Incident Commander; HS: Home Secretary; SDRF: State Disaster Response Force; SPC: State Police Chief; CG F & R: Commandant General Fire & Rescue Services; DIC: District Incident Commander; DHS: Director of Health Services; DPP: District Panchayat President; DMO: District Medical Officer; TCR: Taluk Control Room;",
+    "source": "KSDMA Orange Book (Page 29)"
+  },
+  {
+    "text": "Director of Health Services; DPP: District Panchayat President; DMO: District Medical Officer; TCR: Taluk Control Room; VO: Village Officer; B/GPP: Block/Gram Panchayat President; DPC: District Police Chief; DFRO: District Fire & Rescue Officer; PS: Police Station; F & RS: Fire & Rescue Station",
+    "source": "KSDMA Orange Book (Page 29)"
+  },
+  {
+    "text": "30 26. Disaster occurrence could result in disruption of government functions and, therefore, all levels of local government and their departments should develop and maintain procedures to ensure continuity of Government functions 4.4 State Disaster Management Control Room The State DM Control Room functions 24 hrs and is entrusted with the following functions. ▪ Communication of early warnings issued by competent agencies to the State Police Control Room ▪ Communication of early warnings issued by competent agencies to the District Control Rooms of Revenue & DM and Police via email, telephone, fax and/or SMS ▪ Compilation of daily calamity report from districts and communication of the same to NEOC and SEOC via email ▪ Communication of specific directions issued by SEOC to the District Co",
+    "source": "KSDMA Orange Book (Page 30)"
+  },
+  {
+    "text": "nication of the same to NEOC and SEOC via email ▪ Communication of specific directions issued by SEOC to the District Control Rooms",
+    "source": "KSDMA Orange Book (Page 30)"
+  },
+  {
+    "text": "31 5. Minimum facilities required in EOCs The EOCs should have the following basic capabilities. • Flexibility – scale operations and adapt operational space to all hazard events e.g., have sufficient space, equipment, furniture, administrative supplies, telecommunications, computer support, etc., available to satisfy mission requirements. • Sustainability – support operations for extended duration; e.g., be able to sustain operations 24 hours a day/seven days a week during all emergency situations without interruption; to the extent practical, be located in a place that is not a high-risk area for known hazards such as flood zone, other natural hazard, nuclear power plant, hazardous material sites, etc. • Security – guard against potential risks and protect operations from the unauthorize",
+    "source": "KSDMA Orange Book (Page 31)"
+  },
+  {
+    "text": "t, hazardous material sites, etc. • Security – guard against potential risks and protect operations from the unauthorized disclosure of sensitive information, e.g., have sufficient security and structural integrity to protect the facility, its occupants, and communications equipment and systems from relevant threats and hazards. • Survivability – sustain the effects of a realized potential risk and continue operations from the EOC or a fully-capable alternate location, e.g., have an alternate EOC that can be activated and used if the primary is destroyed, damaged, or not accessible. • Interoperability – share common principles of operations and exchange routine and time- sensitive information with other EOCs, e.g., be able to communicate with local government EOCs, emergency response teams",
+    "source": "KSDMA Orange Book (Page 31)"
+  },
+  {
+    "text": "sensitive information with other EOCs, e.g., be able to communicate with local government EOCs, emergency response teams at or near an incident site, state EOC. 5.1 State Emergency Operations Centre The State Emergency Operations Centre functions in the headquarters of KSDMA, Observatory Hills, Vikas Bhavan P.O, Thiruvananthapuram - 695033. 5.2 District Emergency Operations Centre ➢ Location: All DEOCs should be within the District Collectorates and must be in close proximity to the office of the District Collector. Accessibility to pantry and toilets shall be ensured. ➢ Size & space: The DEOC must be a minimum of 100 m2 in size and should be capable of handling the maximum anticipated staff that would be called in the event of a major disaster. The DEOC should have space for ▪ Conducting",
+    "source": "KSDMA Orange Book (Page 31)"
+  },
+  {
+    "text": "um anticipated staff that would be called in the event of a major disaster. The DEOC should have space for ▪ Conducting the DDMA meeting ▪ Permanent display wall for maps ▪ Pigeonhole wall rack for prominently and visibly storing the DDMP and SOPs ▪ Storage cabinet for safe keeping of important SOP charts, spare copy of maps and other relevant literature related to disaster management",
+    "source": "KSDMA Orange Book (Page 31)"
+  },
+  {
+    "text": "32 ▪ Space for holding extended meeting of DDMA with two representatives each from the Departments represented in the District Disaster Management Authority ▪ Should be in close proximity to restrooms ▪ Work desks for all departments represented in the DDMA ▪ Provision for night time refreshment 5.3 Desk Management at EOCs during disasters In the Emergency Operation Centre all the major activities will be distributed among different government officials of different departments responsible for ESFs to ensure accountability, proper information, assimilation and record keeping. This will also help in easy coordination and reporting to the State Disaster Manager. In order to ensure this, the KSDMA, in its meeting held on 27th January 2014 has decided that ‘all stakeholder departments of disas",
+    "source": "KSDMA Orange Book (Page 32)"
+  },
+  {
+    "text": "ensure this, the KSDMA, in its meeting held on 27th January 2014 has decided that ‘all stakeholder departments of disaster management in the state shall be directed to assign a grade 1 officer as nodal officer on call for the SEOC such that these officers will reach the SEOC as and when the Head (Scientist), SEOC demands’. The staff of State EOC will function as the General Staff of the relief commissioner. To ensure the same system in DEOC’s, vide Letter No.24121/K1/2014/DMD dated 22/05/2014, the Government directed all district administrations to upgrade and operationalize DEOCs with 24 hrs staff of Revenue, Police (with Police VHF radio) and Fire and Rescue. Agriculture, Health and Irrigation was directed to designate one officer to DEOC on an on-call basis. Each of these desks will re",
+    "source": "KSDMA Orange Book (Page 32)"
+  },
+  {
+    "text": "re, Health and Irrigation was directed to designate one officer to DEOC on an on-call basis. Each of these desks will require a minimum staffing of 2 to 3 officers depending on the scale of calamity. Each desk will also require adequate computers and internet connectivity. Operations Desk SEOC – Dedicated & trained staff; DEOC - Police and Fire & Rescue • Monitoring field level rescue and evacuation operations • Monitoring salvage operations • Requisition of accommodation, transport and other necessary equipment for relief teams Desk management at SEOC",
+    "source": "KSDMA Orange Book (Page 32)"
+  },
+  {
+    "text": "33 • Gather information regarding law and order and update the DRO and DIC • Regular updates to the EOC regarding relief operations Information Desk SEOC – Dedicated & trained staff; DEOC – Land Revenue • Communication of weather reports and warnings and subsequent updates • Dissemination of information via print, visual, audio and social media • Keep contingency plans along with all necessary maps in ready to use condition • Maintenance of important telephone numbers, database on available resources, list of key persons • Send and receive messages and maintain records of the messages • Maintain information of damage, materials sent and ongoing activities for immediate sharing with Emergency Operation Centre Logistics Desk SEOC – Dedicated & trained staff; DEOC – Transport Department • Ass",
+    "source": "KSDMA Orange Book (Page 33)"
+  },
+  {
+    "text": "aring with Emergency Operation Centre Logistics Desk SEOC – Dedicated & trained staff; DEOC – Transport Department • Assess the need in terms of manpower and resources and ensure regular supply • Ensure proper storage and transport facilities for relief materials • Maintain adequate supply of necessary transport and equipment • Coordinate with private transport associations and boat association for emergency requirement • Organize transportation for rescue party, evacuated people medical terms and injured or sick people Health Desk SEOC – Dedicated & trained staff & the State Level Nodal Officer of Health Department; DEOC – Health Department • Organize treatment of injured and sick, providing technical support for the disposal of carcasses • Prevention and management of communicable diseas",
+    "source": "KSDMA Orange Book (Page 33)"
+  },
+  {
+    "text": "d and sick, providing technical support for the disposal of carcasses • Prevention and management of communicable diseases and epidemic prevention • Maintain record of all activities Desk management at DEOC",
+    "source": "KSDMA Orange Book (Page 33)"
+  },
+  {
+    "text": "34 • Assess and ensure conducting medical camps in the field as required • Maintain adequate supply of medicines, equipment and personnel • Providing clinical care services, preventive care and other public health measures in camps • Post disaster epidemic prevention in the field, mental health care, medical rehabilitation and follow up Service Desk SEOC – Dedicated & trained staff; DEOC – Land Revenue • Overall coordination of rescue and relief operations • Assessing the relief, search and rescue and cash compensation requirements • Organize and co-ordinate setting up of relief camps • Ensure adequate supplies to the camps • Coordinate identified NGO activities to ensure community participation • Reporting the procurement and disbursement of relief material received from all sources • Org",
+    "source": "KSDMA Orange Book (Page 34)"
+  },
+  {
+    "text": "community participation • Reporting the procurement and disbursement of relief material received from all sources • Organize construction of temporary shelters, school buildings, medical facilities etc. • Maintenance of cash and disbursements receipts, issue of relief materials, T.A & D.A of relief duty staff, daily wages, cash and credit vouchers, gratuitous and compensation paid, etc. • Issuing of all cash and material receipts • Reimbursement of all expenses approved • Issue of cash vouchers for petrol and diesel Resource Desk This will require multiple desks. Each desk shall be handled by the respective department as per the Emergency Support Functions Plan (Annexure I). 5.4 Infrastructure requirements at EOC Sl. No Equipment Number 1 Internet KSWAN 3 nodes BSNL internet (Wired) 1 lin",
+    "source": "KSDMA Orange Book (Page 34)"
+  },
+  {
+    "text": "I). 5.4 Infrastructure requirements at EOC Sl. No Equipment Number 1 Internet KSWAN 3 nodes BSNL internet (Wired) 1 line Private internet service provider (WiFi) 1 connection 2 Telephone BSNL landline via iPBX system 1 (scalable to 100 PRI lines) Android based waterproof Smart Phone with GPS & integrated camera with SIM card based 3G/4G internet (The 2",
+    "source": "KSDMA Orange Book (Page 34)"
+  },
+  {
+    "text": "35 SIM cards shall be from two different service providers to ensure multiple connectivity) Voice Over Internet Protocol (Skype or Google Talk) Installed in all computers in the EOC 3 Satellite Phone 1 4 Fax 1 5 Wireless Police VHF 2 handsets 6 LED Television (42 inch or higher) with integrated WiFi and HDI and internet accessibility 2 7 High Frequency Ham Radio Set 1 8 Radio Receiver 1 9 Video link via internet (Skype or Google Talk) Installed in at least 2 computers in the EOC 10 UPS (5 KVA) with Gel/Solid State Batteries 2 11 Portable Generator (15 KVA) 1 12 Computer Desktop (i7 or above with 8 GB Ram and 1 TB storage) with 24 inch LED monitor preloaded with office suite & compatible with off the shelf GIS software 3 Laptop (i5 or above with 4GB Ram and 1 TB storage) with 14 inch LED mo",
+    "source": "KSDMA Orange Book (Page 35)"
+  },
+  {
+    "text": "te & compatible with off the shelf GIS software 3 Laptop (i5 or above with 4GB Ram and 1 TB storage) with 14 inch LED monitor preloaded with office suite & compatible with off-the-shelf GIS software 3 Tablet computer with 3G internet connectivity 2 13 Multifunction laser printer (Printer, Scanner & Fax) 1 with 2 spare filled cartridges at any point of time 14 Colour laser printer 1 with 2 spare filled cartridges at any point of time 15 Waterproof & shockproof digital camera with HD video recording facility 1 16 LCD Projector and projection board 1 with 1 spare projector lamp 17 Software Google Earth Pro Installed in 1 desktop MS Office MS Windows 18 Databank Printed multi-hazard zonation map 2 (one laminated and mounted on the wall) Printed list of hazard prone villages 2 copies Revenue Di",
+    "source": "KSDMA Orange Book (Page 35)"
+  },
+  {
+    "text": "-hazard zonation map 2 (one laminated and mounted on the wall) Printed list of hazard prone villages 2 copies Revenue Diary, Panchayat Diary, Government Diary 2 copies each Transportation network map 2 (one laminated and mounted on the wall) Printed copies of Emergency Support Functions Plan 2 copies Printed copies of District Disaster Management Plan 2 copies Printed copy of Monsoon Preparedness and Emergency Response Plan 2 copies",
+    "source": "KSDMA Orange Book (Page 35)"
+  },
+  {
+    "text": "36 19 Necessary stationary As per requirement 20 CO2 Fire Extinguisher 1 21 White board (3 ft X 4 ft) 1 22 Soft board (10 ft X 6 ft) 1 23 White board (10 ft X 6 ft) + white board markers 1 24 Emergency Lighting Facilities Torches (water proof) 2 LED Flashlights 2 Emergency Tower Lighting 2 25 Cabinet for storage As per requirement 26 Pigeon hall for holding the databank As per requirement 27 Refreshment & miscellaneous facilities Microwave Oven 1 Induction stove 1 Utensils for preparing one time meal and hot beverages 1 set Storage facility for keeping food provisions for 2 days As per requirement Food provisions for 2 days survival As per requirement Split air-conditioners (1 tone each) 2 Electric fan As per requirement Lightning (LED lights being the most energy efficient, they have to b",
+    "source": "KSDMA Orange Book (Page 36)"
+  },
+  {
+    "text": "rs (1 tone each) 2 Electric fan As per requirement Lightning (LED lights being the most energy efficient, they have to be used instead of CFL or incandescent) As per requirement Collapsible bed & sleeping bags 2 28 First aid kit (to be replaced after prescribed shelf life) 5 sets 29 Handheld oxygen inhaler (to be replaced after prescribed shelf life) 3 (Updated with inputs from (HPSDMA, 2011)",
+    "source": "KSDMA Orange Book (Page 36)"
+  },
+  {
+    "text": "6. Orange Book 2 - Monsoon Preparedness and Response Guidelines The State Executive Committee has approved monsoon preparedness and response guidelines in Malayalam which is to be co-read with this handbook during the monsoon season. Together, these documents forms the Orange Books of Disaster Management – Kerala.",
+    "source": "KSDMA Orange Book (Page 37)"
+  },
+  {
+    "text": "38 7. Warning Systems and Standard Operating Procedures 7.1 Rainfall Source of information – IMD: http://imdtvm.gov.in/. Follow the Annual Monsoon Preparedness and Emergency Response Plan for more specific actions Extremely heavy rainfall (ERW) (>244.4 mm) Most vigil - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • NDRF, SDRF and Fire & Rescue Service – pre-positioned as per the direction of the State Incident Commander • Army, Navy, Air Force and other central forces in the state – Readied to move in to any location in the state • BSNL and Police – Deploy emergency communication system",
+    "source": "KSDMA Orange Book (Page 38)"
+  },
+  {
+    "text": "in the state – Readied to move in to any location in the state • BSNL and Police – Deploy emergency communication systems • Hospitals, CHCs and PHCs in the districts predicted to be affected – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention. Low lying PHC/CHC/Hospitals should be evacuated within 24 hours of receiving an Extremely Heavy Rainfall Warning. • Tahasildar – start the relief camps; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Local Self Governments - relocate vulnerable population to th",
+    "source": "KSDMA Orange Book (Page 38)"
+  },
+  {
+    "text": "rry locality based on evaluation by the village officers • Local Self Governments - relocate vulnerable population to the relief camps and other safe locations • Transport department – take control of all cranes and earthmovers in the district for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available at the respective district collectorates • Police – Stop vehicular traffic other than that of emergency services via Ghat roads prone to landslides & flash floods; ensure strict oneway system for vehicle movement. Forceful evacuation of public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as",
+    "source": "KSDMA Orange Book (Page 38)"
+  },
+  {
+    "text": "lic living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas.",
+    "source": "KSDMA Orange Book (Page 38)"
+  },
+  {
+    "text": "39 • Declare holiday for all educational institutions • All mass gatherings and social events in the district to be stopped • Public adviced to remain indoors and those in landslide/flood prone areas to move to safer locations; Forceful evacuation of public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides; close all hill s",
+    "source": "KSDMA Orange Book (Page 39)"
+  },
+  {
+    "text": "d take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides; close all hill stations and resorts in cosatal and low lying areas and evacuate public to safer areas Very heavy rainfall (VRW) (124.5 to 244.4 mm) Be prepared - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • DEOC – Emergency time functions activated • DEOC, District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • SDRF and Fire & Rescue Service – pre-positioned as per the direction of the State Incident Commander • Army, Navy, Air Force and other central forces in the state – Informed • Hospitals, CHCs and PHCs in the districts predicted to be affected – in addition to regular functioning, ensure",
+    "source": "KSDMA Orange Book (Page 39)"
+  },
+  {
+    "text": "formed • Hospitals, CHCs and PHCs in the districts predicted to be affected – in addition to regular functioning, ensure that doctors, paramedical staff and field staff are available on call for institutional activities and field level disaster management • Tahasildar – take control of the identified relief shelters; Quarry blasting to be banned until 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Local Self Governments – advice public to restrain from standing near and crossing streams and avoid traffic through Ghat roads • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • Police – Re",
+    "source": "KSDMA Orange Book (Page 39)"
+  },
+  {
+    "text": "ployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • Police – Regulate vehicular traffic other than that of emergency services via Ghat roads prone to landslides & flash floods. Voluntary evacuation warning to be given to",
+    "source": "KSDMA Orange Book (Page 39)"
+  },
+  {
+    "text": "40 public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available on call to District Incident Commander • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides • Public: Voluntary evacuation of landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonie",
+    "source": "KSDMA Orange Book (Page 40)"
+  },
+  {
+    "text": "cuation of landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. Heavy rainfall (HRW) (64.4 to 124.4 mm) Be updated - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • SEOC – All state level officers of the nodal departments informed • DEOC – Emergency time functions activated • District Control Rooms of Revenue and Police – 24 hours functioning • Tahasildar – ensure that shelters are available if needed; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry local",
+    "source": "KSDMA Orange Book (Page 40)"
+  },
+  {
+    "text": "vailable if needed; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • KSEB & PWD – Ensure that emergency repair teams are formed and available to be deployed • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides",
+    "source": "KSDMA Orange Book (Page 40)"
+  },
+  {
+    "text": "41 7.2 Flood • Currently there is no flood forecasting service in the State from Central Water Commission (CWC). In lieu of Flood Forecasting the possibility is to use Rainfall prediction as the trigger and the Irrigation and KSEB to monitor the water levels of the rivers closely, manually and update the District EOC of water level at different locations. Once the CWC starts providing Flood Forecast, this chart will be updated with further specific action points • Follow the Annual Monsoon Preparedness and Emergency Response Plan for more specific actions Extremely heavy rainfall (ERW) (>244.4 mm) Most vigil - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • SEOC & DEOC – Emergency time functions activated • State-Dist",
+    "source": "KSDMA Orange Book (Page 41)"
+  },
+  {
+    "text": "n the districts predicted to be affected by the rainfall • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • NDRF, SDRF and Fire & Rescue Service – pre-positioned as per the direction of the State Incident Commander • Army, Navy, Air Force and other central forces in the state – Readied to move in to any location in the state • BSNL and Police – Deploy emergency communication systems • Hospitals, CHCs and PHCs in the districts predicted to be affected – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention. Low lying PHC/CH",
+    "source": "KSDMA Orange Book (Page 41)"
+  },
+  {
+    "text": "uld be kept ready for field level disaster management. Ensure control measures for epidemic prevention. Low lying PHC/CHC/Hospitals should be evacuated within 24 hours of receiving an Extremely Heavy Rainfall Warning. • Tahasildar – start the relief camps; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Local Self Governments - relocate vulnerable population to the relief camps and other safe locations • Irrigation & KSEB – Closely monitor the water level of all rivers at various locations in the district every 3 hours, and also dams and update the downstream District EOCs. Advise the DEOC regarding the expected stage of water height and consequent areas that may be inundated and the area",
+    "source": "KSDMA Orange Book (Page 41)"
+  },
+  {
+    "text": "s. Advise the DEOC regarding the expected stage of water height and consequent areas that may be inundated and the area to be evacuated. • Transport department – take control of all cranes and earthmovers in the district for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available at the respective district collectorates",
+    "source": "KSDMA Orange Book (Page 41)"
+  },
+  {
+    "text": "42 • Police – Stop vehicular traffic other than that of emergency services via Ghat roads prone to landslides & flash floods; ensure strict oneway system for vehicle movement. Forceful evacuation of public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. • Declare holiday for all educational institutions • All mass gatherings and social events in the district to be stopped • Public adviced to remain indoors and those in landslide/flood prone areas to move to safer locations; Forceful evacuation of public living in the landslide prone hilly villages, low l",
+    "source": "KSDMA Orange Book (Page 42)"
+  },
+  {
+    "text": "rone areas to move to safer locations; Forceful evacuation of public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides; close all hill stations and resorts in cosatal and low lying areas and evacuate public to safer areas Very heavy rainfall (VRW) (124.5 to 244.4 mm) Be prepared - Actions to be taken and sustained till warn",
+    "source": "KSDMA Orange Book (Page 42)"
+  },
+  {
+    "text": "c to safer areas Very heavy rainfall (VRW) (124.5 to 244.4 mm) Be prepared - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • DEOC – Emergency time functions activated • DEOC, District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • SDRF and Fire & Rescue Service – pre-positioned as per the direction of the State Incident Commander • Army, Navy, Air Force and other central forces in the state – Informed • Hospitals, CHCs and PHCs in the districts predicted to be affected – in addition to regular functioning, ensure that doctors, paramedical staff and field staff are available on call for institutional activities and field level disaster management • Tahasildar – take control of the identified relief",
+    "source": "KSDMA Orange Book (Page 42)"
+  },
+  {
+    "text": "l for institutional activities and field level disaster management • Tahasildar – take control of the identified relief shelters; Quarry blasting to be banned until 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Closely monitor the water level of all rivers at various locations in the district every 3 hours, and also dams and",
+    "source": "KSDMA Orange Book (Page 42)"
+  },
+  {
+    "text": "43 update the downstream District EOCs. Advise the DEOC regarding the expected stage of water height and consequent areas that may be inundated and the area to be evacuated. • Local Self Governments – advice public to restrain from standing near and crossing streams and avoid traffic through Ghat roads • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • Police – Regulate vehicular traffic other than that of emergency services via Ghat roads prone to landslides & flash floods. Voluntary evacuation warning to be given to public living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as col",
+    "source": "KSDMA Orange Book (Page 43)"
+  },
+  {
+    "text": "living in the landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available on call to District Incident Commander • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides Public: Voluntary evacuation of landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River",
+    "source": "KSDMA Orange Book (Page 43)"
+  },
+  {
+    "text": "landslide prone hilly villages, low lying areas and areas of concentration of weaker sections such as colonies in River Puramboke and Cannal Puramboke land, housing colonies of the weaker sections, housing clusters in the low lying areas and other locally identified areas. Heavy rainfall (HRW) (64.4 to 124.4 mm) Be updated - Actions to be taken and sustained till warning is withdrawn, in the districts predicted to be affected by the rainfall • SEOC – All state level officers of the nodal departments informed • DEOC – Emergency time functions activated • District Control Rooms of Revenue and Police – 24 hours functioning • Tahasildar – ensure that shelters are available if needed; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry locality based o",
+    "source": "KSDMA Orange Book (Page 43)"
+  },
+  {
+    "text": "needed; Quarry blasting to be banned until at least 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Closely monitor the water level of all rivers at various locations in the district every 3 hours, and also dams, and",
+    "source": "KSDMA Orange Book (Page 43)"
+  },
+  {
+    "text": "44 update the downstream District EOCs. Advise the DEOC regarding the expected stage of water height and consequent areas that may be inundated and the area to be evacuated. • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • Irrigation & KSEB – Closely monitor the water level of all rivers and dams and update the downstream District EOCs. Advise the DEOC regarding the expected stage of water height and consequent areas that may be inundated and the area to be evacuated. • KSEB & PWD – Ensure that emergency repair teams are formed and available to be deployed • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in s",
+    "source": "KSDMA Orange Book (Page 44)"
+  },
+  {
+    "text": "– Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides",
+    "source": "KSDMA Orange Book (Page 44)"
+  },
+  {
+    "text": "45 7.3 Cyclone Source of information – IMD: http://www.rsmcnewdelhi.imd.gov.in/ • The SEC held on 4-12-2017 decided as follows: “Deviating from the Cyclone Standard Operating Procedures laid by IMD, the State shall develop its own thumb rules for issuing ‘total suspension of fishing’ warning as the IMD SOP has proven to be not working for the Kerala coastline, given the experience of Cyclone Ockhi”. • Accordingly the following thumb rules are laid. • It may be noted that from the stage of deep depression, even if IMD advisory is ‘Fishermen advised not to venture into the open seas’ as per IMD SOP, the State, exercising its powers under the Disaster Management Act, 2005 will impose a ‘total ban on fishing’ in areas that IMD only prescribes an advisory for the fishermen in-order to ensure ze",
+    "source": "KSDMA Orange Book (Page 45)"
+  },
+  {
+    "text": "ll impose a ‘total ban on fishing’ in areas that IMD only prescribes an advisory for the fishermen in-order to ensure zero casualty. This is owing to the lessons learned from Cyclone Ockhi and as decided in the SEC held on 4-12-2017 • Follow the Annual Monsoon Preparedness and Emergency Response Plan for more specific actions Super Cyclone or Extremely Severe Cyclonic Storm or Very Severe Cyclonic Storm or Severe Cyclonic Storm Most vigil – Actions to be taken and sustained till warning is withdrawn in the villages/taluks/districts predicted to be affected by the cyclone • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • NDRF, SDRF and Coastal Police – deployed to the villages • Army, Navy, Air Force, Coast",
+    "source": "KSDMA Orange Book (Page 45)"
+  },
+  {
+    "text": "Police – 24 hours functioning • NDRF, SDRF and Coastal Police – deployed to the villages • Army, Navy, Air Force, Coast Guard and other central forces in the state – deployed to the villages • BSNL and Police – deploy emergency communication systems • Hospitals, CHCs and PHCs in the districts predicted to be affected by the cyclone – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention • Tahasildar – relocate vulnerable population to the relief camps and other safe locations, particularly those living in kutcha houses and start the relief camps; Quarry blasting to be banned until the warning is lifted •",
+    "source": "KSDMA Orange Book (Page 45)"
+  },
+  {
+    "text": "rly those living in kutcha houses and start the relief camps; Quarry blasting to be banned until the warning is lifted • Local Self Governments – relocate vulnerable population to the relief camps and other safe locations, particularly those living in kutcha houses • Transport department – take control of all cranes and earthmovers in the district for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • All DEOCs to direct local fisheries officers to retransmit fishermen warnings through mic announcements and mass messaging to fishermen and coastal population.",
+    "source": "KSDMA Orange Book (Page 45)"
+  },
+  {
+    "text": "46 • Police to ensure retransmission of fishermen warnings through mic announcements and mass messaging to fishermen and coastal population. • Fisheries department – To totally ban fishermen from venturing into sea in the areas notified by IMD as areas under the influence of the system or areas where IMD or INCOIS has only ‘advised’ fishermen not venture into sea. • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available at the respective district collectorates • Police – Stop vehicular traffic other than that of emergency services to the area predicted to be affected; ensure strict oneway system for vehicle movement. Forcefully evacuate those in cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet ro",
+    "source": "KSDMA Orange Book (Page 46)"
+  },
+  {
+    "text": "cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet roof structures to be moved to identified relief shelter. • Declare holiday for all educational institutions • All mass gatherings and social events to be stopped • Public in pakka houses adviced to remain indoors and those in cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet roof structures to be moved to identified relief shelter • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides & flashfloods; close all hill stations and",
+    "source": "KSDMA Orange Book (Page 46)"
+  },
+  {
+    "text": "bathing ghats when it is raining as these are possible tracts of landslides & flashfloods; close all hill stations and resorts in cosatal and low lying areas and evacuate public to safer areas • Railway and Airport Authorites – stop all operations to cone of influence of the cyclone Cyclonic storm or Deep Depression Be prepared - Actions to be taken and sustained till warning is withdrawn, in the villages/taluks/districts predicted to be affected by the cyclone • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • Police, SDRF and Coastal Police – deployed to the villages • Army, Navy, Air Force, Coast Guard and other central forces in the state – high alert; stand by • Mobile Operators and Police – deploy em",
+    "source": "KSDMA Orange Book (Page 46)"
+  },
+  {
+    "text": "orce, Coast Guard and other central forces in the state – high alert; stand by • Mobile Operators and Police – deploy emergency communication systems • Hospitals, CHCs and PHCs in the districts predicted to be affected – in addition to regular functioning, ensure that doctors, paramedical staff and field staff are available on call for institutional activities and field level disaster management • Tahasildar – relocate vulnerable population to the relief camps and other safe locations and start the relief camps;",
+    "source": "KSDMA Orange Book (Page 46)"
+  },
+  {
+    "text": "47 Quarry blasting to be banned until the warning is lifted. Public in pakka houses to be advised to remain indoors and those in cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet roof structures to be moved to identified relief shelter • Local Self Governments - relocate vulnerable population to the relief camps and other safe locations, particularly those living in kutcha houses • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available at the respective district collectorates • All DEOCs to direct loca",
+    "source": "KSDMA Orange Book (Page 47)"
+  },
+  {
+    "text": "WD, Health, Irrigation & Transport – to be available at the respective district collectorates • All DEOCs to direct local fisheries officers to retransmit fishermen warnings through mic announcements and mass messaging to fishermen and coastal population. • Police to ensure retransmission of fishermen warnings through mic announcements and mass messaging to fishermen and coastal population. • Fisheries department – To totally ban fishermen from venturing into sea in the areas notified by IMD as areas under the influence of the system or areas where IMD or INCOIS has only ‘advised’ fishermen not venture into sea. • Police – Regulate vehicular traffic other than that of emergency services to the area predicted to be affected. Public in pakka houses to be advised to remain indoors and those i",
+    "source": "KSDMA Orange Book (Page 47)"
+  },
+  {
+    "text": "rgency services to the area predicted to be affected. Public in pakka houses to be advised to remain indoors and those in cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet roof structures to be moved to identified relief shelter • Declare holiday for all educational institutions • All mass gatherings and social events to be stopped • Public in pakka houses to be advised to remain indoors and those in cyclone path/landslide/flood prone areas to move to safer locations. Public living in tiled roof structures and sheet roof structures to be moved to identified relief shelter • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in stre",
+    "source": "KSDMA Orange Book (Page 47)"
+  },
+  {
+    "text": "Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides and flash floods Low Pressure or Depression In case of the receipt of a low pressure or depression warning pertaining to a particular region where the fishermen of Kerala ventures, the following actions have to be taken immediately",
+    "source": "KSDMA Orange Book (Page 47)"
+  },
+  {
+    "text": "48 • Convene State Executive Committee to which the Director, Met Centre Thiruvananthapuram has to be invited • Warning to fishermen, to be issued as prescribed by IMD in the areas prescribed by IMD • All DEOCs to direct local fisheries officers to retransmit fishermen warnings through mic announcements and mass messaging to fishermen and coastal population. • Fisheries Department to ensure retransmission of fishermen warnings through mic announcements and mass messaging to fishermen and coastal population. • Police to ensure retransmission of fishermen warnings through mic announcements and mass messaging to fishermen and coastal population.",
+    "source": "KSDMA Orange Book (Page 48)"
+  },
+  {
+    "text": "49 7.4 Tsunami Source of Information – INCOIS: http://www.incois.gov.in/Incois/tsunami/eqevents.jsp Warning Most vigil - Actions to be taken and sustained till warning is withdrawn in the villages/taluks/districts predicted to be affected by the tsunami • SEOC – Telephonically verify the certainty of the warning from INCOIS • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • NDRF, SDRF and Coastal Police – deployed to the coastline • Army, Navy, Air Force and other central forces in the state – deployed to the coastline • BSNL and Police – deploy emergency communication systems • Hospitals, CHCs and PHCs in the districts predicted to be affected by the cyclone – function at full strength 24 hrs as per requir",
+    "source": "KSDMA Orange Book (Page 49)"
+  },
+  {
+    "text": "CHCs and PHCs in the districts predicted to be affected by the cyclone – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention • Tahasildar – evacuate public within 250 m from the coastline to the relief camps and other safe higher ground and start the relief camps • Local Self Governments – evacuate public within 250 m from the coastline to the relief camps and other safe higher ground • Department of Ports and Harbour Engineering – Move all seafaring vessels to deep ocean • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation, Transport, Po",
+    "source": "KSDMA Orange Book (Page 49)"
+  },
+  {
+    "text": "– Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation, Transport, Ports and Harbour Engineering – to be available at the respective district collectorates • Police – Stop vehicular traffic other than that of emergency services to the area predicted to be affected; ensure strict oneway system for vehicle movement • Declare holiday for all educational institutions in the taluks predicted to be affected by the event • All mass gatherings and social events in the taluks predicted to be affected by the event to be stopped • Public within 250 m from the coastline to move to higher ground and further inland • Tourism Department – Close all resorts within 250 m of the coastline and low lying areas in river-mouths/coastal estuaries and evacuate pu",
+    "source": "KSDMA Orange Book (Page 49)"
+  },
+  {
+    "text": "– Close all resorts within 250 m of the coastline and low lying areas in river-mouths/coastal estuaries and evacuate public to safer areas",
+    "source": "KSDMA Orange Book (Page 49)"
+  },
+  {
+    "text": "50 Alert Be prepared - Actions to be taken and sustained till warning is withdrawn, in the villages/taluks/districts predicted to be affected by the tsunami • SEOC – Telephonically verify the certainty of the warning from INCOIS • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • SDRF & Coastal Police – deployed to the coastline • Army, Navy, Air Force and other central forces in the state – on high alert and standby • BSNL and Police – ready to deploy emergency communication systems along the coastline • Hospitals and PHCs on higher ground outside 250 m from coastline in the districts predicted to be affected – function at full strength 24 hrs as per requirements by making necessary human resource arrangeme",
+    "source": "KSDMA Orange Book (Page 50)"
+  },
+  {
+    "text": "icted to be affected – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention • Tahasildar – be prepared to start relief camps and evacuate public to higher ground outside 250 m from coastline • Local Self Governments – Advice public within 250 m from the coastline to prepare for moving to higher ground • Department of Ports and Harbour Engineering – Move all seafaring vessels to deep ocean • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation, Transport, Ports and Harbour Engineering – to be available at the respective district collectorates",
+    "source": "KSDMA Orange Book (Page 50)"
+  },
+  {
+    "text": "Health, Irrigation, Transport, Ports and Harbour Engineering – to be available at the respective district collectorates • Police – Regulate vehicular traffic other than that of emergency services to the area predicted to be affected • Declare holiday for all educational institutions in the taluks predicted to be affected by the event • All mass gatherings and social events in the taluks predicted to be affected by the event to be stopped • Public within 250 m from the coastline to be ready to move to higher ground • Tourism Department – Alert all resorts within 250 m of the coastline and low lying areas in river-mouths/coastal estuaries that they may have to close if the warning is increased to alert status Watch Be updated - Actions to be taken and sustained till warning is withdrawn, in",
+    "source": "KSDMA Orange Book (Page 50)"
+  },
+  {
+    "text": "warning is increased to alert status Watch Be updated - Actions to be taken and sustained till warning is withdrawn, in the villages/taluks/districts predicted to be affected by the tsunami",
+    "source": "KSDMA Orange Book (Page 50)"
+  },
+  {
+    "text": "51 • SEOC & DEOC – Keep checking the tsunami bulletins from the INCOIS website • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • All concerned district administrations and nodal departments listed above to be on alert mode Threat Passed SEOC – cross check with INCOIS that the threat has passed DEOC – cross check with SEOC that the threat has passed",
+    "source": "KSDMA Orange Book (Page 51)"
+  },
+  {
+    "text": "52 7.5 High Waves (Swell Waves, Storm Surges, Kallakadal) Source of Information – INCOIS: http://www.incois.gov.in Follow the Annual Monsoon Preparedness and Emergency Response Plan for more specific actions Alert Be prepared (> 3m) - Actions to be taken and sustained till warning is withdrawn, in the villages/taluks/districts predicted to be affected • SEOC & DEOC – Be on alert • State-District-Taluk Control Rooms of Revenue and Police – Be on alert • Coastal Police, Marine Enforcement – Be ready to immediately respond • Army, Navy, Air Force and other central forces in the state – on high alert and standby • BSNL and Police – ready to deploy emergency communication systems along the coastline • Hospitals and PHCs on higher ground outside 250 m from coastline in the districts predicted to",
+    "source": "KSDMA Orange Book (Page 52)"
+  },
+  {
+    "text": "ems along the coastline • Hospitals and PHCs on higher ground outside 250 m from coastline in the districts predicted to be affected –Medical teams should be kept ready for field level disaster management • Tahasildar – be prepared to start relief camps and evacuate public to higher ground outside 250 m from coastline • Local Self Governments – Advice public within 250 m from the coastline to prepare for moving to higher ground • Department of Ports and Harbour Engineering and Fisheries – Move all seafaring vessels to deep ocean • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation, Transport, Ports and Harbour Engineering – to be available at the respective district headquarters • Police – Regulate vehicular traffic other tha",
+    "source": "KSDMA Orange Book (Page 52)"
+  },
+  {
+    "text": "ur Engineering – to be available at the respective district headquarters • Police – Regulate vehicular traffic other than that of emergency services to the area predicted to be affected if needed • Public within 250 m from the coastline to be ready to move to higher ground • Tourism Department – Alert all resorts within 250 m of the coastline and low lying areas in river-mouths/coastal estuaries that they may have to close if the warning is increased to alert status Watch Be updated (1 to 3 m) - Actions to be taken and sustained till warning is withdrawn, in the villages/taluks/districts predicted to be affected • SEOC & DEOC – Keep checking the bulletins from INCOIS • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • All concerned district administrations a",
+    "source": "KSDMA Orange Book (Page 52)"
+  },
+  {
+    "text": "ate-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • All concerned district administrations and nodal departments listed above to be on alert mode",
+    "source": "KSDMA Orange Book (Page 52)"
+  },
+  {
+    "text": "53 7.6 Landslide Source of information – SEOC: www.disasterlesskerala.org Criteria: 1. When IMD issued Very Heavy Rainfall Warning 2. When two days of cumulative rainfall exceeds 8 cm in a rain station, landslide warning is issued to the respective districts 3. Follow the Annual Monsoon Preparedness and Emergency Response Plan for more specific actions Landslide alert Be prepared - Actions to be taken and sustained till warning time limit expires/until 2 days cumulative rainfall is below 8 cm • SEOC & DEOC – Emergency time functions activated • State-District-Taluk Control Rooms of Revenue and Police – 24 hours functioning • NDRF & SDRF – alerted and stand by • Army, Navy, Air Force, Coast Guard and other central forces in the state – alerted and stand by • BSNL and Police – ready to deplo",
+    "source": "KSDMA Orange Book (Page 53)"
+  },
+  {
+    "text": ", Air Force, Coast Guard and other central forces in the state – alerted and stand by • BSNL and Police – ready to deploy emergency communication systems • Hospitals, CHCs and PHCs in the landslide prone villages of the district – function at full strength 24 hrs as per requirements by making necessary human resource arrangements from district level. Medical teams should be kept ready for field level disaster management. Ensure control measures for epidemic prevention • Tahasildar – take control of the identified relief shelters; Quarry blasting to be banned until 24 hrs of rain free situation arises in the quarry locality based on evaluation by the village officers • Local Self Governments – alert public living close to small rivulets and in hilly segments with >20 slope • Transport depa",
+    "source": "KSDMA Orange Book (Page 53)"
+  },
+  {
+    "text": "al Self Governments – alert public living close to small rivulets and in hilly segments with >20 slope • Transport department – ensure that cranes and earthmovers in the district are ready for deployment in the event of major calamities • KSEB & PWD – Emergency repair teams to be ready for deployment • District Officers of KSEB, PWD, Health, Irrigation & Transport – to be available on call to District Incident Commander • Police – Regulate vehicular traffic along the ghat roads • Declare holiday for all educational institutions • All mass gatherings and social events to be stopped • Public advised to remain indoors and those in landslide prone areas to move to safer locations • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect G",
+    "source": "KSDMA Orange Book (Page 53)"
+  },
+  {
+    "text": "tions • Tourism & Forest Departments – Advise tourists not to stop in the sides of streams and rivulets that intersect Ghat (Hilly) roads and take bath in streams and bathing ghats when it is raining as these are possible tracts of landslides and flashfloods",
+    "source": "KSDMA Orange Book (Page 53)"
+  },
+  {
+    "text": "54 7.7 Petro-chemical transportation accident Source of information – Crisis Management Committee on Anthropogenic Hazards, Kerala • The CMG on Anthropogenic Hazards, Kerala constituted vide GO (Rt) No. 6410/2013/DMD dated 29/11/2013 in its meeting held on 6th May 2014 decided to circulate the following Standard Operating Procedures to all Revenue, Police and Fire & Rescue Service offices. The actions listed below shall be activated even if leakage is suspected and shall be kept active until a ‘no leakage’ certificate is made available by the concerned experts of the industry. • Emergency Response Vehicles of Oil Companies are under the control of State Emergency Operations Centre vide GO (Rt) No. 3519/2016/DMD dated 30th August 2016 LPG tanker on fire Most vigil • Revenue: Evacuate 500 m;",
+    "source": "KSDMA Orange Book (Page 54)"
+  },
+  {
+    "text": "ns Centre vide GO (Rt) No. 3519/2016/DMD dated 30th August 2016 LPG tanker on fire Most vigil • Revenue: Evacuate 500 m; ensure compliance of all the following procedures by concerned departments; inform SEOC for availing the services of the Emergency Response Vehicle of Indian Oil Corporation • Fire & Rescue Services: Avoid ‘Boiling Liquid Expanding Vapour Explosion (BLEVE)’ by continuous colling with water and foam till the fuel is removed by the Emergency Response Vehicel or until the containment gets exhausted • Police: No public shall be permitted within 500 m radius; stop all transport from and leading to the site within this radius; no vehicle shall enter the 100 m radius of the site other than Fire Force vehicles and the Emergency Response Vehicle of the petroleum companies; no one",
+    "source": "KSDMA Orange Book (Page 54)"
+  },
+  {
+    "text": "radius of the site other than Fire Force vehicles and the Emergency Response Vehicle of the petroleum companies; no one other than Fire & Rescue Service Personal and the experts of oil companies shall be permitted within the 50 m radius of the event site • KSEB: Disconnect electricity to the panchayaths falling within the 500 m radius • BSNL & private mobile telephone companies: Switch off mobile towers within 500 m radius of the event • Public within this radius shall be advised not to use mobile phones or other items that may cause a spark (advised through word by mouth announcement – don’t use megaphones) Petrol/diesel/ke rosene/ATF tanker on fire Most vigil • Revenue: Evacuate 500 m; ensure compliance of all the following procedures by concerned departments; inform SEOC for availing t",
+    "source": "KSDMA Orange Book (Page 54)"
+  },
+  {
+    "text": ": Evacuate 500 m; ensure compliance of all the following procedures by concerned departments; inform SEOC for availing the services of the Emergency Response Vehicle of Indian Oil Corporation • Fire Service: If fuel is leaking, water and foam mix shall be sprayed on to the leaking fuel • Police: No public shall be permitted within 500 m radius; stop all transport from and leading to the site within 500 m radius; no vehicle shall enter the 50 m radius of the site other than Fire Serivce vehicles and the Emergency Response Vehicle of the petreoleum companies; no one other than Fire Service Personal and the experts of oil companies shall be permitted within the 50 m radius of the event site",
+    "source": "KSDMA Orange Book (Page 54)"
+  },
+  {
+    "text": "55 Industrial Accidents including petro-chemical transportation accidents Most vigil • Revenue: Evacuate 500 m; ensure compliance of all the following procedures by concerned departments; inform SEOC for availing the services of the National Disaster Response Force • Fire Service: If fuel is leaking, water and foam mix shall be sprayed on to the leaking fuel • Police: No public shall be permitted within 500 m radius; stop all transport from and leading to the site within 500 m radius; no vehicle shall enter the 50 m radius of the site other than Fire Serivce vehicles and the Emergency Response Vehicle of the concerned companies; no one other than Fire Service Personal and the experts of industries shall be permitted within the 50 m radius of the event site • Oil Companies: Honour the direc",
+    "source": "KSDMA Orange Book (Page 55)"
+  },
+  {
+    "text": "the experts of industries shall be permitted within the 50 m radius of the event site • Oil Companies: Honour the directions issued by SEOC immediately for operational deployment of ERVs and they shall specifically designate officers not below the rank of General Managers to liaison with SEOC for operational deployment of the ERVs. The Oil PSUs shall ensure that ERVs have permanent mobile numbers issued and the numbers shall be intimated formally to SEOC such that SEOC can track the movement of the ERV during emergency deployment and ensure smooth movement through traffic control and Police escort.",
+    "source": "KSDMA Orange Book (Page 55)"
+  },
+  {
+    "text": "56 7.8 Space Debris (Meteorites, Debris of space crafts) No early warning The only agency legalised to collect space debris is Geological Survey of India Citing/impact of Space Debris • SEOC – Inform Geological Survey of India, Thiruvananthapuram • State-DEOC-District-Taluk Control Rooms of Revenue and Police – Inform SEOC • Police and Revenue – cordon off the impact site (if found). Don’t permit any one to touch to debris as some space debris may have radioactive contaminants • Public advised not to touch the debris as some space debris may have radioactive contaminants • Geological Survey of India: Collect the remnants within 24 hrs and provide a report eventually regarding the type of material to SEOC (seoc.gok@gmail.com) and the Government (revenuedmdk@gmail.com) for documentation",
+    "source": "KSDMA Orange Book (Page 56)"
+  },
+  {
+    "text": "ding the type of material to SEOC (seoc.gok@gmail.com) and the Government (revenuedmdk@gmail.com) for documentation",
+    "source": "KSDMA Orange Book (Page 56)"
+  },
+  {
+    "text": "8. Maintenance of the emergency communication network The DM Act, 2005 reiterates that maintaining emergency communication network is the responsibility of the State and District DM Authorities. Accordingly, routine maintenance is needed in the district and state level for ensuring the proper functioning of the emergency communication network. This has to be strictly followed by all DDMAs. As part of the necessity to work with high end instruments the EOCs shall not have any end-of-life products which do not have any OEM provided Annual Maintenance Contract. Most of the electronic procurements of SEOC were through M/S Keltron as SEOC needs to have technical support for maintenance of the complex network. It is also permitted to replace all instruments that do not have Original Equipment Ma",
+    "source": "KSDMA Orange Book (Page 57)"
+  },
+  {
+    "text": "intenance of the complex network. It is also permitted to replace all instruments that do not have Original Equipment Manufacturer support through Annual Maintenance Contract (AMC). AMC shall be sourced for all items and monitoring instrumentation directly from the OEMs or their exclusive vendor authorised by the OEM, preferably through M/S Keltron. To ensure efficiency, the SEOC is permitted to directly procure items from the Original Equipment Manufacturer (OEMs) including Software, exercising Section 50 of the Disaster Management Act, 2005. The funds for maintenance of the SEOC are paid from the 10% equipment purchase grant of the State Disaster Response Fund. The current communication networks and maintenance responsibilities are given below: Communication Type SEOC DEOC Dedicated Mobi",
+    "source": "KSDMA Orange Book (Page 57)"
+  },
+  {
+    "text": "ent communication networks and maintenance responsibilities are given below: Communication Type SEOC DEOC Dedicated Mobile Phone SEOC DEOC Optical Fibre Internet SEOC/BSNL DEOC/BSNL Hot Line SEOC/BSNL SEOC/BSNL Land phone SEOC/BSNL DEOC/BSNL FAX SEOC/BSNL DEOC/BSNL VSAT Module SEOC/BSNL SEOC/BSNL Satellite Phones SEOC/BSNL SEOC/BSNL Police Wireless No Police WhatsApp Groups of Stakeholders SEOC DEOC Facebook SEOC DDMA Twitter SEOC No Dedicated Email SEOC DEOC HAM Radio Based on need/Private Based on need/Private You Tube Channel SEOC No Location based messaging system No No 8.1 Internet connectivity Three modes of internet/wide area network needs to be setup at DEOC, they being the Kerala Wide Area Network, internet connectivity through BSNL backbone (Wired) and connectivity through a priv",
+    "source": "KSDMA Orange Book (Page 57)"
+  },
+  {
+    "text": "being the Kerala Wide Area Network, internet connectivity through BSNL backbone (Wired) and connectivity through a private service provider (WiFi). This may substantially reduce the chance of losing connectivity in the",
+    "source": "KSDMA Orange Book (Page 57)"
+  },
+  {
+    "text": "58 event of major calamities. The responsible officer of the EOC should ensure that at no times connectivity is interrupted due to non-payment of bills. Special arrangements may be made with the service providers for the same, exercising the powers of the SDMA/DDMA vide DM Act, 2005. 8.2 Telephone and Fax Every DEOC and Taluk Control Rooms should have traditional landline based telephone and fax. The landline should be scalable to handle up-to 10 lines at a time and the fax line should be separate such that fax and voice calls can be simultaneously handled. The responsible officer of the DEOC and the Taluk Control Rooms shall ensure that the lines are fully functional at all times. Special arrangements, if necessary should be made by the DDMA with the concerned BSNL officer for the area to",
+    "source": "KSDMA Orange Book (Page 58)"
+  },
+  {
+    "text": "all times. Special arrangements, if necessary should be made by the DDMA with the concerned BSNL officer for the area to ensure that the lines are not affected even during major disasters. The responsible officer of the EOC should ensure that at no times connectivity is interrupted due to non-payment of bills. Special arrangements may be made with the service providers for the same, exercising the powers of the SDMA/DDMA vide DM Act, 2005. 8.3 GSM connectivity The DEOC should have a Global System for Mobile Communications (GSM) connectivity to ensure that at least one channel of communication is open between the District, the State and the National level. Normal wired land phones and fax systems are susceptible to immediate damage in the event of major calamities as the telephone poles and",
+    "source": "KSDMA Orange Book (Page 58)"
+  },
+  {
+    "text": "d phones and fax systems are susceptible to immediate damage in the event of major calamities as the telephone poles and switching centres may be affected. GSM connectivity is easy to be reinstated with remote Emergency Communication Vehicles and mobile towers that may be deployed by the operators. GSM connectivity will also ensure that the DEOC can establish contacts through Short Messaging Service (SMS) which has proven to be a reliable mode of communication after Japan Tsunami 2011. The responsible officer of the EOC should ensure that at no times connectivity is interrupted due to non-payment of bills. Special arrangements may be made with the service providers for the same, exercising the powers of the SDMA/DDMA vide DM Act, 2005. Japan Tsunami 2011 and SMS As an aftermath of Japan Ts",
+    "source": "KSDMA Orange Book (Page 58)"
+  },
+  {
+    "text": "e same, exercising the powers of the SDMA/DDMA vide DM Act, 2005. Japan Tsunami 2011 and SMS As an aftermath of Japan Tsunami 2011, the communication network was badly damaged. Audio and video communication channels failed, but it was noticed that text format Short Messaging Service (SMS) remained functional which when augmented by mobile micro-wave proved to be an important mode of communication for civilians and rescue workers. (BBC, 2012)",
+    "source": "KSDMA Orange Book (Page 58)"
+  },
+  {
+    "text": "59 8.4 Police VHF Vide Ltr. No. 24121/K1/2014/DMD dated 22/05/2014, the DDMAs have been directed by the Government to ensure that all DEOCs have 24 hour staff of Police, Fire & Rescue and Revenue Departments. Accordingly, the police personnel posted to the DEOC should be equipped with two handsets of the police VHF network. This will ensure that emergency information through police network is also passed to the DEOC without delay. 8.5 Satellite Phone Network of EOCs In 2019, the State Emergency Operations Centre supplied Satellite Phones to all 14 districts. The phones are provided to the DEOCs with 1 year call time charging. Weekly drills for ensuring charging and call time are conducted by State EOC. Presently, to utilize the Satellite Phone, the officers have to reach a clear sky area w",
+    "source": "KSDMA Orange Book (Page 59)"
+  },
+  {
+    "text": "ime are conducted by State EOC. Presently, to utilize the Satellite Phone, the officers have to reach a clear sky area which limits its use from DEOC. In order to ensure seamless operation, the State EOC is working with BSNL to supply a suitable antenna that may be mounted on roof top which will ensure that the DEOC can utilise the phones from the DEOC itself. 8.6 National Disaster Management Services NDMS is a project implemented by NDMA. It is a grant-in-aid in kind project that intents to pilot the establishment of satellite based communication network in all states. In Kerala, the project is implemented in creating satellite based communication linkages between SEOC and DEOCs of Idukki, Ernakulam and Wayanad. The instrumentation includes VSAT Connectivity, Satellite Phones, HF Radio se",
+    "source": "KSDMA Orange Book (Page 59)"
+  },
+  {
+    "text": "nd DEOCs of Idukki, Ernakulam and Wayanad. The instrumentation includes VSAT Connectivity, Satellite Phones, HF Radio sets and support of one technician in each location. The technicians have been withdrawn. The State EOC is working with BSNL to avail AMC for the instruments. 8.7 Location Based Messaging Service C-DOT, Department of Telecommunication (DoT), has developed an advanced indigenous Common Alert Protocol compliant Integrated Early Warning Platform to full-fill the long-felt demand of society. The platform has been integrated with Telecom Service Providers of India for geo-targeted SMS dissemination. The same Platform can also be integrated with other media like Radio, Internet, Television, Social Media, Electronic Siren and signage for dissemination of disaster early warning mes",
+    "source": "KSDMA Orange Book (Page 59)"
+  },
+  {
+    "text": "Radio, Internet, Television, Social Media, Electronic Siren and signage for dissemination of disaster early warning messages based on requirement and technical suitability. The platform has been integrated with Telecom Service Providers of India for geo-targeted SMS dissemination The State of Kerala has used the platform effectively to send out as many as 11.4 lakhs precautionary messages during the Floods and the platform was successfully pilot tested in three different",
+    "source": "KSDMA Orange Book (Page 59)"
+  },
+  {
+    "text": "60 districts of Kerala. Kerala used it again when Cyclone Gaja crossed over Kerala. Thus, Kerala was the first state in the country to operationally use this indigenous KSDMA intends to implement Location Based Messaging Service and CAP compliant Early Warning Platform in the state to integrate with the existing Intelligent Operations Centre. Based on the request of Government of Kerala, CDoT has submitted a proposal for customising the LBMS and CAP system for Kerala vide Ltr. No. F. No. DS-15/2017-DS-I dated 19-7-2019. The proposal is now under the active consideration of the Government. 9. Training requirements of the human resource at EOCs Emergency Operations Centres are unlike Police Control Rooms wherein trained human resource with a single hierarchical command and control is present",
+    "source": "KSDMA Orange Book (Page 60)"
+  },
+  {
+    "text": "are unlike Police Control Rooms wherein trained human resource with a single hierarchical command and control is present. Being a facility were civil and uniformed staff work in tandem, staff of the EOC needs to be specially trained in emergency operations management. The following syllabus is identified for training the Human Resource deployed to EOCs. Sl. No Topic Detailed Syllabus Time 1 Disasters - General Introduction Introduction to Disasters – L0, L1, L2, L3 – What is a disaster and what is not a disaster? Types of Disasters, Basic concepts and terminologies, Hazard, Vulnerability, Risk, disasters in Kerala, National DM Act 2005, administrative setup of disaster management in the central and state 2 hrs 2 Incident Response System Introduction to Incident Response System (IRS), Roles",
+    "source": "KSDMA Orange Book (Page 60)"
+  },
+  {
+    "text": "nagement in the central and state 2 hrs 2 Incident Response System Introduction to Incident Response System (IRS), Roles of Responsibilities of designated officers in the IRS 3 hrs 3 Disaster Communication Types of communication – VHF, SMS, Email, Telephone, FAX, Satellite Phone – clarity in messaging, message recording, message transfer to nodal departments; early warnings and competent agencies for issuing warnings; sources of warning 2 hrs 4 Emergency Operations from EOC Organizational setup of EOCs, functions of EOCs, desk operations and facilities required, rapid assessment of emergency, formats for damage reporting, rapid damage assessment, norms of SDRF/NDRF, daily reporting via email, preparation and archival of daily reports, using maps for effective disaster management, using sta",
+    "source": "KSDMA Orange Book (Page 60)"
+  },
+  {
+    "text": "reporting via email, preparation and archival of daily reports, using maps for effective disaster management, using state and district hazard maps, use of Google Earth in the event of crisis, Standard Operating Procedures, assessing hazard probability with 4 hrs",
+    "source": "KSDMA Orange Book (Page 60)"
+  },
+  {
+    "text": "61 limited data, scaling emergency levels – L1 to L3, judging the deployment of resources 5 Central Forces and Emergencies Assessing the need for requisition of NDRF, Army, Navy, Air Force and other central paramilitary forces; hierarchy and command structures of central forces; interfacing district incident commander and the central forces; requisition and derequisition of central forces 2 hrs A structured 3 days training programme with certification will be offered at SDMA on the topics given above to Emergency Operations Centre and Control Room staff. Further SDMA will also provide district specific trainings for officers nominated to the district and taluk level officers, based on demand from DDMAs, every year.",
+    "source": "KSDMA Orange Book (Page 61)"
+  },
+  {
+    "text": "62 10. References BBC, 2012, Tsunami steers Japan tech innovation. http://news.bbc.co.uk/2/hi/programmes/click_online/9704041.stm. HPSDMA, 2011, Emergency Operations Centre Manual, Himachal Pradesh State Disaster Management Authority, Govt. of Himachal Pradesh, India. NDMA, 2007, National Disaster Management Guidelines - Preparation of State Disaster Management Plans, National Disaster Management Authority, Govt. of India, 19 p.:",
+    "source": "KSDMA Orange Book (Page 62)"
+  },
+  {
+    "text": "63 11. Annexures 11.1 Annexure I: Emergency Support Functions Plan (ESFP), 2019 In the aftermath of a major natural disaster wherein State Government’s assistance is required for the districts, the command, control and coordination will be carried out under the ESFs Plan. EOC shall activate the ESFs and the concerned Department/Agency of each ESFs shall identify requirements in consultation with their counterparts in affected districts, mobilize and deploy resources to the affected areas to assist the district (s) in its/their response action. The State EOC shall maintain a close link with the District EOCs and NEOC. ESFs shall be responsible for the following: 1. They will coordinate directly with their functional counterpart in districts to provide the state government, the assistance re",
+    "source": "KSDMA Orange Book (Page 63)"
+  },
+  {
+    "text": "ll coordinate directly with their functional counterpart in districts to provide the state government, the assistance required. Request for assistance will be channelled from the district both through the District Incident Commander/DEOC and designated departments/agencies. Based on the identified requirements by the districts, appropriate assistance shall be provided by an ESF Department/Agency to the district or at the District Incident Commander’s request, directly to an affected area. 2. The designated authorities for each of ESF shall constitute quick response teams and assign the specific task to each of the member. 3. The designated authorities for each of the ESF shall identify and earmark the resources i.e. Manpower and materials to be mobilized during the crisis. 4. An inventory",
+    "source": "KSDMA Orange Book (Page 63)"
+  },
+  {
+    "text": "shall identify and earmark the resources i.e. Manpower and materials to be mobilized during the crisis. 4. An inventory of all the resources with the details shall be maintained by each of the designated authority for each of the ESF. 5. The designated authority for each of the ESF will also enter into pre-contracts for the supply of resources, both goods and services to meet the emergency requirements 6. The designated authority for each of the ESF will be delegated with adequate administrative, legal and financial powers for undertaking the tasks assigned to them. Primary and Secondary Agencies: The designated primary agency shall be assisted by one or more support agencies (secondary agencies) and shall be responsible for managing the activities of the ESF and assisting the district in",
+    "source": "KSDMA Orange Book (Page 63)"
+  },
+  {
+    "text": "cies (secondary agencies) and shall be responsible for managing the activities of the ESF and assisting the district in the rescue and relief activities and ensuring that the",
+    "source": "KSDMA Orange Book (Page 63)"
+  },
+  {
+    "text": "64 mission is accomplished. The primary and secondary agencies have the authority to execute response operations to directly support the needs of the affected districts. Roles and responsibilities of primary and secondary Emergency Support Agencies ES F No ESF Primary agency Secondary agency Responsibilities of Primary agency Activities for Response Role of Secondary agency 1 Command and Control • SEOC • DEOC • Dept. of Information Technology • National Informatics Centre • BSNL • Act as the headquarters of Emergency Operations • Issue directions on- behalf of the Incident Commander • Issue status update of weather and other relevant environmental parameters • Collect and report status of victims and assist family reunification • Apply GIS to speed up search and rescue • Enable local autho",
+    "source": "KSDMA Orange Book (Page 64)"
+  },
+  {
+    "text": "report status of victims and assist family reunification • Apply GIS to speed up search and rescue • Enable local authorities to establish contact with the State authorities • Coordinate planning procedures between District, State and the Centre and between departments • Map the primary damage area and avail this information to field level functionaries • Documentation of response/relief and recovery measures • Situation reports to be prepared and forwarded to SEOC and NEOC every 3 to 5 hrs Ensure perennial and uninterrupted communication facilities for the SEOC/DEOC",
+    "source": "KSDMA Orange Book (Page 64)"
+  },
+  {
+    "text": "65 • Provide ready formats for all reporting procedures • To facilitate the optimization of donations received in kind • Coordinate, collect, process, report and display essential elements of information and to facilitate support for planning efforts in response operations • Coordinate pre- planned and event- specific aerial reconnaissance operations to assess the overall disaster situation • Pre-positioning assessment teams headed by the State coordinating officer and deployment of other advance elements",
+    "source": "KSDMA Orange Book (Page 65)"
+  },
+  {
+    "text": "66 2 Communication BSNL • Police • Central and State Armed Forces • HAM Radio Operators • SEOC/DEOCs • Coordination of actions to assure the provision of telecommunication support in the State, District and the affected area • Assess and ensure temporary telecommunication in the affected area • Deploy temporary telecommunicati on networks • Make available Police and Disaster Management wireless network at the affected locations • Facilitate the movement of licensed HAM Radio Operators and community radio operators • The units of armed forces in the area shall provide communication network on the request of SEOC/DEOC 3 Medical Care & Public health Dept. of Health and Family Welfare • Hospitals coming under Directorate of Medical Education • Private Hospitals • Hospitals of other state & cen",
+    "source": "KSDMA Orange Book (Page 66)"
+  },
+  {
+    "text": "y Welfare • Hospitals coming under Directorate of Medical Education • Private Hospitals • Hospitals of other state & central government such as ESI, railway, military etc. • Dept. of Indian Systems of Medicine • Ensure sufficient supply of emergency medicine and basic life support equipment in the affected area • Coordinate the evacuation of patients • Provide services of health care professionals in the affected area • To prepare and keep ready Mobile Hospitals and stocks • Triaging • Perform medical evaluation and treatment as needed • Maintain a patient tracking system • Mobilization of the services of private health care providers as per requirement • To perform the same functions as assigned to the primary agency • Provide manpower to the primary agency wherever available and needed •",
+    "source": "KSDMA Orange Book (Page 66)"
+  },
+  {
+    "text": "ame functions as assigned to the primary agency • Provide manpower to the primary agency wherever available and needed • Make available its human resources & equipment to the primary",
+    "source": "KSDMA Orange Book (Page 66)"
+  },
+  {
+    "text": "67 • Dept. of Homeopathy • Dept. of Social Justice • Non- Governmental Organizations • Kerala Medical Service Corporation • Industries & companies • To ensure the services of private health service providers as needed • To advice local self- government functionaries & sanitation works for mass decontamination • Assess fatality and injury and submit reports to DEOC & SEOC every 2 hours • Take control of all ambulances in the state/district and use for emergency response with the administrative support of the SEOC/DEOC • In the event of Chemical, Nuclear, Biological & Radiological disasters, to advice for mass decontamination of the affected population • Maintain record of dead and conduct post mortem agency wherever needed and available • Provide trained voluntary support for triaging and c",
+    "source": "KSDMA Orange Book (Page 67)"
+  },
+  {
+    "text": "dead and conduct post mortem agency wherever needed and available • Provide trained voluntary support for triaging and crowd control within hospital area • Provide drugs and materials to the primary agency • Provide financial assistance to the victims for the event if due to industrial accidents 4 Sanitation/Sewe rage Disposal • Urban Affairs • Rural Development • Local Self Governments • Public Works Department • Public Health • Kerala Water Authority • Non- Governmental Organizations • Industries & companies • Make arrangement for disposal of waste • Arrange adequate material and human resource to maintain cleanliness and hygiene in the affected areas, relief camps and healthcare facilities • Assess damage for national assistance • Deploy mobile toilets & mobile incinerators • Ensure cle",
+    "source": "KSDMA Orange Book (Page 67)"
+  },
+  {
+    "text": "healthcare facilities • Assess damage for national assistance • Deploy mobile toilets & mobile incinerators • Ensure cleanliness and hygiene in the affected areas, relief camps and healthcare facilities • To arrange for the disposal of unclaimed bodies and photographic record keeping thereof • Repair the sewer & water supply pipe leakages immediately • Provide decontamination agents to the primary agencies to check, maintain sanitation • Provide voluntary support • Provide financial assistance to the government for sanitising the area",
+    "source": "KSDMA Orange Book (Page 67)"
+  },
+  {
+    "text": "68 in the event of industrial accidents 5 Power KSEB • District administration • Assess the requirement of external equipment such as generators, lighting, fans etc. • Early restoration of power supply in the affected area • Rapid assessment of damage for national assistance • Immediate restoration of power supply in the State/District EOC, Taluk Control Rooms, healthcare centres & relief camps • Review the total extent of damage to the power supply installations by a reconnaissance survey • Dispatch emergency repair teams to restore power supply • Clearing of damaged poles & wires etc. from roads & railways • Facilitate alternative power supply for emergency purposes • Make arrangement for and to provide alternative sources of lighting to the affected population and for the relief camps 6",
+    "source": "KSDMA Orange Book (Page 68)"
+  },
+  {
+    "text": "ake arrangement for and to provide alternative sources of lighting to the affected population and for the relief camps 6 Transport Dept. of Transport • KSRTC • Airport Authority • Air Force • Navy • KSWTC • All other Government • Overall coordination of the requirement of the transport • Inventory of vehicles available in the near vicinity of the affected area • Arrange vehicles for transportation of relief supplies from helipads/airports to designated places • Make available its fleet for the purpose of Search & Rescue, transportation of supplies, victims etc.",
+    "source": "KSDMA Orange Book (Page 68)"
+  },
+  {
+    "text": "69 Departments with fleets of vehicles • All private vehicle owners • Take over all necessary vehicles from public & private parties for the use of emergency management with the administrative support of SEOC/DEOC • Arrange vehicles for transportation of search and rescue related activities • Act as stocking place for fuel for emergency operations • Make available any vehicle to the District Administration based on requirement • Make available Ambulances to the Health Department • Airport Authority to coordinate for helicopter & air lifting services etc. required for transportation of injured, search & rescue team, relief and emergency supplies etc. as directed by SEOC 7 Search and Rescue (SAR) • Fire & Rescue Services • Police Dog Squad • SDRF • Civil Defence • Home Guards • NDRF • Air Fo",
+    "source": "KSDMA Orange Book (Page 69)"
+  },
+  {
+    "text": "Search and Rescue (SAR) • Fire & Rescue Services • Police Dog Squad • SDRF • Civil Defence • Home Guards • NDRF • Air Force • Navy • Army • Central Para military forces • NGOs • Trained Volunteers • Establish a grid based search & rescue approach • Coordinate between departments by appointing nodal officers for search and rescue and logistics during field operations • Search & Rescue • First degree triaging to decide on the priority of the patient condition and despatch to nearest health professional • Health & Family Welfare Dept., and Transport Department to make available ambulances as per requirements • Civil defence, home guards and NGOs to assist the",
+    "source": "KSDMA Orange Book (Page 69)"
+  },
+  {
+    "text": "70 • Emergency Response Units of concerned industry • SEOC • Provide status reports of S&R updates every 2 hours to DEOC & SEOC primary agency in S&R • NDRF & other central forces to provide assistance to civil authorities on demand • Police to arrange for the transportation and post mortem of the dead • GIS to be used by SEOC to make an estimate of the damaged area and the deployment of the S&R team in the area according to the priority 8 Public Works and Engineering • PWD • Water Resources • CPWD • National Highways Authority of India • Military Engineering Services • Railways • Emergency clearing of debris to enable reconnaissance • Establish a priority list of roads to be opened immediately in consultation with DEOC/SEOC • Clearing of roads • Assemble casual labour • Provide work teams",
+    "source": "KSDMA Orange Book (Page 70)"
+  },
+  {
+    "text": "o be opened immediately in consultation with DEOC/SEOC • Clearing of roads • Assemble casual labour • Provide work teams carrying emergency tool kits, depending on the nature of disaster such as ▪ Towing vehicles • Open the priority roads • Construct temporary shelters • Ensure connectivity between healthcare centres, relief camps and S & R team stations • Install temporary road signs to Making machinery and manpower available to the PWD and to keep national highways, railway lines, helipads and runways functional",
+    "source": "KSDMA Orange Book (Page 70)"
+  },
+  {
+    "text": "71 ▪ Earth moving equipment ▪ Cranes etc • Construct temporary roads • Keep national and other main highways clear from disaster effects such as debris, fallen trees, remains of collapsed building etc. • Enlist private construction firms for supply of earth moving equipment and road restoration equipment. guide and assist the S & R teams • Ensure connectivity between helipads, airports, relief camps and healthcare centres • Restore helipads 9 Relief supplies • District Disaster Management Authority • DEOC • Dept. of Food and Civil supplies • Horticulture Mission • SupplyCo • Non- Governmental Organizations • Industries and Companies • Activate emergency powers under the DM Act, 2005 & delegate to necessary functionaries • Take possession of emergency stock of food and water for mass feedin",
+    "source": "KSDMA Orange Book (Page 71)"
+  },
+  {
+    "text": "M Act, 2005 & delegate to necessary functionaries • Take possession of emergency stock of food and water for mass feeding • Coordinate bulk distribution of emergency supplies • Provide administrative support to response agencies • Coordinate damage assessment and post disaster need assessment • Command, control and coordinate all responding agencies • Ensure equitable distribution of available relief materials to all members of the affected community • To assist the primary agency in arranging and supplying relief materials • To assist the primary agency in running the relief camps • Provide financial support to Government for relief assistance to victims in the event of industrial accidents",
+    "source": "KSDMA Orange Book (Page 71)"
+  },
+  {
+    "text": "72 10 Food and supplies • Dept. of Food and Civil Supplies • Dept. of Revenue • Dept. Health & Family Welfare • Non- Governmental Organizations • Assess the requirement of food and clothing for affected population in association with Revenue officials • Control the quality and quantity of food supplied in the relief camps and distributed to the affected community • Ensure that all food that is distributed is fit for human consumption • Provide emergency food and packaged drinking water supplies available to the Revenue officials • Ensure the provision of specific nutrients and supplementary diet for the lactating, pregnant women, infants, children and differently abled Ensuring the distribution of food supplies to the affected population in the relief camps, healthcare centres and isolated",
+    "source": "KSDMA Orange Book (Page 72)"
+  },
+  {
+    "text": "suring the distribution of food supplies to the affected population in the relief camps, healthcare centres and isolated in the affected area 11 Drinking water • Kerala Water Authority • Revenue Department • Local Self Governments (LSG) • Non- Governmental Organizations • Procurement of clean drinking water • Quality control of the drinking water for supply to the affected community • Transportation of water with minimum wastage • Ensure facilities for local first stage purification of the supplied drinking water at relief cam sites • Deployment of mobile water purification units • Ensure availability of safe drinking water to healthcare centres, relief camps and S & R team’s bases camps To assist the primary agency wherever LSG is associated in the distribution of potable water 12 Relief",
+    "source": "KSDMA Orange Book (Page 72)"
+  },
+  {
+    "text": "am’s bases camps To assist the primary agency wherever LSG is associated in the distribution of potable water 12 Relief Camps Revenue Department • Dept. of General Education • Dept. of Higher Education • Assess the affected population • Provide adequate and appropriate temporary • Operationalize temporary relief camps in the affected area or adjoin areas in • The General Education and Higher Education Department shall assist the primary",
+    "source": "KSDMA Orange Book (Page 72)"
+  },
+  {
+    "text": "73 • Local Self Governments shelter to affected population • Identify the area for the establishment of temporary relief camps • Identification of public buildings as possible shelters & taking possession of the same • Identifying the population which can be provided with support in their own place and need not be shifted or relocated • Locate relief camps close to open traffic and transport links which road/rail transport has been restored • Ensure unhindered supply of necessary relief material such as food, water, clothes and medicines agency in establishing temporary shelters of larger dimensions particularly in schools and higher education institutions in unaffected areas immediately close to the affected area • LSGs would assist the primary agency in establishing shelters of smaller d",
+    "source": "KSDMA Orange Book (Page 73)"
+  },
+  {
+    "text": "reas immediately close to the affected area • LSGs would assist the primary agency in establishing shelters of smaller dimensions • Provide temporary LPG cylinders and stoves for cooking 13 Media Information and Public Relations Department • All India Radio • Doordarshan • All private audio- visual media • All print media • Provide and collect reliable information on the status of the disaster and disaster victims for effective coordination of relief work • Not to intrude on the privacy of individuals and families while collecting information • Acquire accurate scientific information • Use and place geographical Information to guide people towards relief operations • Use appropriate means of disseminating information to victims of affected area To assist the primary agency in discharge of",
+    "source": "KSDMA Orange Book (Page 73)"
+  },
+  {
+    "text": "appropriate means of disseminating information to victims of affected area To assist the primary agency in discharge of its role",
+    "source": "KSDMA Orange Book (Page 73)"
+  },
+  {
+    "text": "74 from the SEOC regarding possible continuity of the disaster situation/early warning • Coordinate with SEOC at the airport and railways for required information for international and national relief workers • Coordinate with all TV and radio networks to send news flashes for specific needs & warnings • Respect the socio- cultural and emotional state of the disaster victims while collecting information for dissemination • Curb the spread of rumours • Disseminate instructions to all stakeholders 14 Help lines • SEOC • DEOC • Information and Public Relations Department • HAM Radio Operators • Police Control Rooms • Taluk Control Rooms • Fire Force Stations • To receive distress calls from the affected people and coordinate with the field teams • Establish a victim tracking system by integra",
+    "source": "KSDMA Orange Book (Page 74)"
+  },
+  {
+    "text": "tress calls from the affected people and coordinate with the field teams • Establish a victim tracking system by integrating information from various agencies and field teams • Assist family reunion To assist the primary agency in performing its job effectively and provide its manpower and resources for the purpose. 15 Animal care Department of Animal Husbandry LSGs • Treatment of animals • Provision of vaccination • To arrange for timely care and To assist the primary agency in performing its role",
+    "source": "KSDMA Orange Book (Page 74)"
+  },
+  {
+    "text": "75 • Disposal of dead animals treatment of animals in distress • Removal dead animals to avoid outbreak of epidemics • Ensure adequate food and water to animals • Establish animal shelters 16 Law and order and traffic management Police Home Guards • Security plan to coordinate law and order issues in the event of disasters in the affected area • Maintain law and order and traffic control as per the specific standard operating procedures • Ensure that at least 500 m surrounding a calamity affected area is cleared off civilian unskilled onlookers • Increase vigil against looting and rioting in the affected area • Ensure the safety and security of relief workers and material • Ensure specific measures for the To assist the primary agency by making available manpower",
+    "source": "KSDMA Orange Book (Page 75)"
+  },
+  {
+    "text": "• Ensure specific measures for the To assist the primary agency by making available manpower",
+    "source": "KSDMA Orange Book (Page 75)"
+  },
+  {
+    "text": "76 protection of weaker and vulnerable sections of the society • Provide safety and security of relief camps and health care centres 17 Removal of trees • Forest Department • Local Self Governments • Fire & Rescue Services • PWD • National Highways Authority Indian Railways • Removal of fallen trees • Removal of trees obstructing the movement of traffic • Removal of trees which have become dangerous Ensure that railway network is uninterrupted and fallen trees are removed immediately 18 Flood water control • Irrigation • KSEB Public Works Department • Control of flood waters by diversion, operation of sluice gates, temporary impounding structures etc. under intimation to the district administration and downstream villages • Assess the possible path of flow of flood water • Identify the inu",
+    "source": "KSDMA Orange Book (Page 76)"
+  },
+  {
+    "text": "the district administration and downstream villages • Assess the possible path of flow of flood water • Identify the inundation prone areas and alert the district administration • Focus on protection of human habitation by diversion, timely operation Support the primary agency with necessary human resource and heavy duty earth moving equipment",
+    "source": "KSDMA Orange Book (Page 76)"
+  },
+  {
+    "text": "77 of sluice gates and creating temporary impounding structures",
+    "source": "KSDMA Orange Book (Page 77)"
+  },
+  {
+    "text": "78 11.2 Annexure II: Form No. ESF-1 Form No. ESF-1 To be filled by all State Heads of Primary ESF Departments and submitted to Principal Secretary, Dept. of Revenue and Disaster Management in the period between March-May every year. Government of Kerala Department of_______________ Subject: EMERGENCY SUPPORT FUNCTIONS (ESF) PLAN 2019 In compliance with the National Disaster Management Act, 2005, Section 40 (3), the following report is submitted to the State Executive Committee of KSDMA. Item Available Not Available A Human Resource B Materials & machinery C Financial Allocation D Departmental Plan *Under Section 39 and 40 of the DM Act, 2005, it is mandatory for all state government departments to ensure a set of disaster risk reduction/response plans including financial arrangements. Plea",
+    "source": "KSDMA Orange Book (Page 78)"
+  },
+  {
+    "text": "government departments to ensure a set of disaster risk reduction/response plans including financial arrangements. Please tick the applicable. A. Human Resource - Nodal Officers in districts District Name and Designation Contact Details including Mobile No. & Email Thiruvananthapuram Kollam Pathanamthitta Alappuzha Kottayam Idukki Ernakulam Thrissur Palakkad Malappuram Kozhikode Wayanad Kannur Kasargod The nodal officers shall identify local field officers for the field level quick response and ensure that the details of these officers are kept readily at hand. B. Materials and Machinery District Materials Quantity Machinery Type Location including contact details Thiruvananthapuram Kollam Pathanamthitta",
+    "source": "KSDMA Orange Book (Page 78)"
+  },
+  {
+    "text": "79 Alappuzha Kottayam Idukki Ernakulam Thrissur Palakkad Malappuram Kozhikode Wayanad Kannur Kasargod Materials: Sand bags, rock boulders, food grains, fuel, coal tar, cement, agriculture seed stock, fodder stock, Drinking water etc.; Machinery: Earthmovers, tractors, electric cutters, pumps, boats, water transport tanks, water tanker lorries, bio/chemical toilets etc. Other items may be added to this depending on need. Add contact details of the control officer or owner (in case of private machinery) C. Financial Allocation District Amount (in lakhs) Head of Account Permissible use Thiruvananthapuram Kollam Pathanamthitta Alappuzha Kottayam Idukki Ernakulam Thrissur Palakkad Malappuram Kozhikode Wayanad Kannur Kasargod • It is certified that the aforesaid resources (manpower, services, ma",
+    "source": "KSDMA Orange Book (Page 79)"
+  },
+  {
+    "text": "kkad Malappuram Kozhikode Wayanad Kannur Kasargod • It is certified that the aforesaid resources (manpower, services, material and equipment) are considered adequate for accomplishing the Emergency Support Functions assigned to this department. • It is certified that in addition to above resources this department has entered in to pre-contracts for supply of resources are given in the attached Form No. ESF-02 • This department has issued authorization vide Order No.____________dated_______, as at Form No. ESF-03 in favour of the nodal officers and the designated officers to deploy the resources in the event of disasters and in accordance with the requests received from the SEOC/DEOC • The Departmental Disaster Management Plan has been last updated on --------------- (dd/mm/yy) Authorized s",
+    "source": "KSDMA Orange Book (Page 79)"
+  },
+  {
+    "text": "e SEOC/DEOC • The Departmental Disaster Management Plan has been last updated on --------------- (dd/mm/yy) Authorized signatory Name: Designation: Date:",
+    "source": "KSDMA Orange Book (Page 79)"
+  },
+  {
+    "text": "80 11.3 Annexure III: Form No. ESF-2: Rate-contract fixation form Form No. ESF-2: Rate-contract fixation form Government of Kerala Dept. of __________________________ Sl. No. Material/equipment/Services Description/specification Qty. in Nos. Qty. in Wt/Vol Rate contract Location Rate contract approved & validity period 1 Services 2 Material 3 Equipment To be filled by all District Heads of Primary ESF Departments and submitted to District Emergency Operations Centre in the period between March-May every year. Note that rate contract is mandatory for material & machinery. Materials: Sand bags, rock boulders, food grains, fuel, coal tar, cement, agriculture seed stock, fodder stock, drinking water (if not from Kerala Water Authority) etc.; Machinery: Earthmovers, tractors, electric cutters,",
+    "source": "KSDMA Orange Book (Page 80)"
+  },
+  {
+    "text": "er stock, drinking water (if not from Kerala Water Authority) etc.; Machinery: Earthmovers, tractors, electric cutters, pumps, boats, water transport tanks, water tanker lorries, etc. Other items may be added to this depending on local need. Authorized signatory Name: Designation: Date:",
+    "source": "KSDMA Orange Book (Page 80)"
+  },
+  {
+    "text": "81 11.4 Annexure IV: Form No. ESF-3 Form No. ESF-3 To be issued by all departments listed in ESF Plan, 2019 Subject: Deployment of resources in the event of disasters - authorization thereof as per the ESF Plan – 2014 1. GO (Ms) 240/2010/DMD dtd 19/06/2010 – State Disaster Management Policy The Department of Revenue and Disaster Management is the nodal department for coordinating relief and response in the event of both natural and manmade disasters, as per the State Disaster Management Policy, 2010 approved vide GO cited as 1st paper above. In the event of a disaster, this department is required to provide emergency support to the Department of Revenue and Disaster Management in regard to the functions listed in the ESF Plan, 2014. It has accordingly been decided, with the approval of the",
+    "source": "KSDMA Orange Book (Page 81)"
+  },
+  {
+    "text": "ement in regard to the functions listed in the ESF Plan, 2014. It has accordingly been decided, with the approval of the competent authority, to authorize the nodal officers and the designated officers in the field offices of this department to deploy resources in the events of disasters and in accordance with the requests received from the State Emergency Operations Centre or District Emergency Operations Centres under Department of Revenue and Disaster Management. In case the resources are likely to be deployed for a period exceeding 72 hours, the officers concerned shall obtain necessary approvals of the competent authority for continued deployment. In such a situation necessary approvals may also be obtained for procurement and deployment of pre-contract resources, as the need may be.",
+    "source": "KSDMA Orange Book (Page 81)"
+  },
+  {
+    "text": "necessary approvals may also be obtained for procurement and deployment of pre-contract resources, as the need may be. Name & Designation of the officer Copy to: 1. Principal Secretary, Revenue and Disaster Management, Govt. of Kerala 2. Member Secretary, KSDMA, Thiruvananthapuram, Kerala 3. Nodal Officers 4. All District Collectors",
+    "source": "KSDMA Orange Book (Page 81)"
+  },
+  {
+    "text": "82 11.5 Timeline of development of the orange books • First draft prepared and sent to UNDP, India – 11th October 2014 • First draft released for consultation on 13th October 2014 (International Day for Disaster Reduction) at ILDM, PTP Nagar, Thiruvananthapuram by Honb’le Minister for Revenue and Disaster Management • Second draft with inputs from UNDP, India – 28th October 2014 • Consultation workshop with line departments - 30th December 2014, Mascot Hotel, Thiruvananthapuram. All departments invited were provided with printed color copy of the draft on 24th December 2014 for comments and remarks. A period of two more weeks were given for offering any further comments in writing. Attendees of the workshop were: Sl. No. Name Department/Agency Telephone Numbers E-mail Address 1 Dr. Pushapa",
+    "source": "KSDMA Orange Book (Page 82)"
+  },
+  {
+    "text": "n writing. Attendees of the workshop were: Sl. No. Name Department/Agency Telephone Numbers E-mail Address 1 Dr. Pushapagathan V Addl. Director of Agriculture 09946048878 Pushpangagan105@gmail.com 2 Dr. B Jayachandran Dept. of Animal Husbandry 09846177009 Dr.jbnair@yahoo.com 3 Smt. Deepa Martin Deputy Director of Education, General Education 09446128983 dpiqipkerala@gmail.com 4 Sri. B.K. Prasanthan Kani Deputy Super indent of Police, HQ 09497990150 b.k.prasanthan@gmail.com 5 Sri. T S. Subash Performance Audit Supervisor, Directorate of Panchayaths 09447002019 Subash34e@gmail.com 6 Dr. C K . Jagadeesan Health Service 09447124413 drjagadeesan@yahoo.com 7 Sri. Subair Kutty. A DSE, Deputy Director 09446848788 subairdd@gmail.com 8 Sri. S Abdul Nazar Executive Engineer (Safety), KSEB HQ 09446008",
+    "source": "KSDMA Orange Book (Page 82)"
+  },
+  {
+    "text": "A DSE, Deputy Director 09446848788 subairdd@gmail.com 8 Sri. S Abdul Nazar Executive Engineer (Safety), KSEB HQ 09446008200 Nazar.kseb@gmail.com 9 Sri. Siji M Thankachan SO, Office of State Disaster Management Authority 09447759655 keralasdma@gmail.com 10 Sri. B. Vijayakumar Assistant Secretary, Civil Supplies 08547868647 - 11 Sri. Pradeep M S DM Department, Govt. Secretariat 09645610480 pradeepms@gmail.com 12 Dr. Keshav Mohan Director, ILDM drkeshavmohan@gmail.com",
+    "source": "KSDMA Orange Book (Page 82)"
+  },
+  {
+    "text": "83 13 Dr. Sekhar L Kuriakose Member, KSDMA & Head, SEOC Seoc.gok@gmail.com 14 Sri. Joe George SPO, UNDP 09947756700 mailstojoe@gmail.com 15 Sri. Siju Thankappan PF, SEOC 09400267973 sijuocean@gmail.com 16 Sri. Rajeev T R PF, SEOC 09656665755 Rajeevtr8@gmail.com 17 Smt. Ponmani K Sasidharan PF, SEOC 09544494824 ponmanissss@gmail.com 18 Ms. Lina Joseph SEOC 09961402569 linakjoseph@gmail.com 19 Sri. Pradeep G S JRF, SEOC 09895817557 pradeepgsgeo@gmail.com 20 Sri. Shibu Bose SEOC 09745567720 - 21 Sri. Renjeev Kumar ILDM 9387060830 - 22 Sri. Amrutha Thampi Rajan JRF, SEOC 09446080628 Amrutha1102@gmail.com 23 Sri. Ninu Krishnan JRF,SEOC 09526651893 - 24 Sri. Sruthi Ravindran JRF, SEOC 09745875603 Sruthi1188@gmail.com 25 Sri. Manikandan Section Officer, Dept. of Disaster Management 0471 – 2518113",
+    "source": "KSDMA Orange Book (Page 83)"
+  },
+  {
+    "text": "F, SEOC 09745875603 Sruthi1188@gmail.com 25 Sri. Manikandan Section Officer, Dept. of Disaster Management 0471 – 2518113 revenuedmdk@gmail.com 26 Sri. Vilasini Section Assistant, Dept. of Disaster Management 0471 – 2518113 revenuedmdk@gmail.com 27 Sri. Renuka Section Assistant, Dept. of Disaster Management 0471 – 2518113 revenuedmdk@gmail.com • Finalized on 26th January 2015 after incorporating further comments received in writing from Directorate of Health Services (Email dated: 20th February 2015) and Directorate of Panchayats (Ltr. No. G2-12156/2012 dated 19-01-2015 • Approved by State Executive Committee of KSDMA on 29th January 2015 • Second edition approved by State Executive Committee on 20-10-2016 • Third edition updated with Incident Response System and other changes and approved",
+    "source": "KSDMA Orange Book (Page 83)"
+  },
+  {
+    "text": "Executive Committee on 20-10-2016 • Third edition updated with Incident Response System and other changes and approved on 6-05-2019 • Monsoon preparedness and response guidelines approved on 6-05-2019",
+    "source": "KSDMA Orange Book (Page 83)"
+  },
+  {
+    "text": "84 Published by Kerala State Emergency Operations Centre (SEOC), Kerala State Disaster Management Authority Department of Disaster Management, Govt. of Kerala Observatory Hills, Vikas Bhavan P.O, Thiruvananthapuram, Kerala, India. Pin – 695033 Email: seoc.gok@gmail.com. Tel/Fax: +91 (0) 471 - 2364424 Web: sdma.kerala.gov.in",
+    "source": "KSDMA Orange Book (Page 84)"
+  }
+]

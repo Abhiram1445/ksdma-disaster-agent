@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+*.gguf
+*.bin
+*.safetensors
+disaster_dispatch.db
+*.lock
+.DS_Store

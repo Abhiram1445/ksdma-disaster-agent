@@ -1,0 +1,1141 @@
+import os
+import time
+import secrets
+import sqlite3
+import importlib.util
+from contextlib import asynccontextmanager
+from typing import Literal, Any
+import requests as _req
+from fastapi import FastAPI, HTTPException, Header
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+from langgraph.types import Command
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+spec = importlib.util.spec_from_file_location("agent_graph", os.path.join(BASE_DIR, "3_agent_graph.py"))
+agent_graph = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(agent_graph)
+
+_mcp = agent_graph._mcp_mod
+GEOCODER_DB_PATH = os.environ.get("GEOCODER_DB_PATH", os.path.join(BASE_DIR, "kerala_geocoder.db"))
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    _mcp._init_db()
+    modal_url = os.environ.get("MODAL_PARSER_URL", "").strip()
+    if modal_url:
+        print(f"🌐 [Startup] Production Mode: Using Modal parser endpoint ({modal_url})")
+    else:
+        print("🔄 [Startup] Local Mode: Pre-loading 4-bit Qwen2.5-3B + QLoRA/DPO adapter...")
+        agent_graph.load_local_qwen_adapter()
+    print("✅ [Startup] KSDMA Emergency Response API ready!")
+    yield
+
+
+app = FastAPI(
+    title="KSDMA Disaster Response Orchestrator",
+    version="2.2.0",
+    lifespan=lifespan,
+)
+
+
+class CoordinateRequest(BaseModel):
+    thread_id: str = Field(..., example="INC-WAYANAD-001")
+    raw_report: str = Field(..., example="Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri")
+
+
+class ApproveRequest(BaseModel):
+    thread_id: str = Field(..., example="INC-WAYANAD-001")
+    approve: Literal["yes", "no"] = Field(..., example="yes")
+
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "service": "KSDMA Disaster Response Orchestrator",
+        "parser_mode": "modal_remote" if os.environ.get("MODAL_PARSER_URL", "").strip() else "local_gpu",
+        "db_mode": "supabase_postgres" if os.environ.get("SUPABASE_DB_URL", "").strip() else "local_sqlite",
+    }
+
+
+@app.get("/dispatches")
+async def list_dispatches():
+    return {"dispatches": _mcp.list_recent_dispatches(limit=15)}
+
+
+_RAIN_CACHE = {"ts": 0.0, "points": []}
+
+
+@app.get("/tactical-map-data")
+async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
+    now = time.time()
+    if now - _RAIN_CACHE["ts"] > 900 or not _RAIN_CACHE["points"]:
+        dists = [
+            ("Thiruvananthapuram", 8.5241, 76.9366), ("Kollam", 8.8932, 76.6141),
+            ("Pathanamthitta", 9.2648, 76.7870), ("Alappuzha", 9.4981, 76.3388),
+            ("Kottayam", 9.5916, 76.5222), ("Idukki", 9.8494, 76.9710),
+            ("Ernakulam", 9.9816, 76.2999), ("Thrissur", 10.5276, 76.2144),
+            ("Palakkad", 10.7867, 76.6548), ("Malappuram", 11.0510, 76.0711),
+            ("Kozhikode", 11.2588, 75.7804), ("Wayanad", 11.6854, 76.1320),
+            ("Kannur", 11.8745, 75.3704), ("Kasaragod", 12.4996, 74.9869),
+        ]
+        try:
+            lats = ",".join(str(d[1]) for d in dists)
+            lons = ",".join(str(d[2]) for d in dists)
+            r = _req.get(
+                f"https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}&current=precipitation,rain&hourly=precipitation&past_days=1&forecast_days=1&timezone=Asia%2FKolkata",
+                timeout=8,
+            ).json()
+            pts = []
+            items = r if isinstance(r, list) else [r]
+            for idx, item in enumerate(items):
+                cur_rain = float(item.get("current", {}).get("precipitation") or 0.0)
+                rain_24h = sum(p for p in item.get("hourly", {}).get("precipitation", [])[-24:] if p is not None)
+                if cur_rain > 0.0 or rain_24h >= 2.0:
+                    intensity = min(1.0, max(0.35, round(max(cur_rain * 10.0, rain_24h) / 65.0, 2)))
+                    pts.append([dists[idx][1], dists[idx][2], intensity, round(rain_24h, 1), dists[idx][0]])
+            _RAIN_CACHE["points"] = pts
+            _RAIN_CACHE["ts"] = now
+        except Exception:
+            _RAIN_CACHE["points"] = []
+
+    facilities = []
+    if os.path.exists(GEOCODER_DB_PATH):
+        conn = sqlite3.connect(GEOCODER_DB_PATH)
+        rows = conn.execute(
+            """SELECT name, category, lat, lon, pincode FROM places
+               WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?
+                 AND (LOWER(name_clean) LIKE '%hospital%' OR LOWER(name_clean) LIKE '%phc%'
+                      OR LOWER(name_clean) LIKE '%chc%' OR LOWER(name_clean) LIKE '%school%'
+                      OR LOWER(name_clean) LIKE '%college%' OR LOWER(category) LIKE '%hospital%')
+               LIMIT 18""",
+            (lat - 0.12, lat + 0.12, lon - 0.12, lon + 0.12),
+        ).fetchall()
+        conn.close()
+        for r in rows:
+            is_hosp = any(k in (r[0] or "").lower() or k in (r[1] or "").lower() for k in ("hospital", "phc", "chc", "medical"))
+            facilities.append({
+                "name": r[0],
+                "type": "hospital" if is_hosp else "relief_camp",
+                "lat": float(r[2]),
+                "lon": float(r[3]),
+                "pincode": r[4] or "",
+            })
+
+    persisted_pins, persisted_camps = _mcp.load_tactical_state(limit=25)
+
+    return {
+        "rainfall_heat": _RAIN_CACHE["points"],
+        "incidents": persisted_pins,
+        "approved_camps": persisted_camps,
+        "facilities": facilities,
+    }
+
+
+@app.post("/coordinate-response")
+async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
+    config = {"configurable": {"thread_id": req.thread_id}}
+    initial_state = {
+        "thread_id": req.thread_id,
+        "raw_report": req.raw_report,
+        "parsed_incident": {},
+        "weather_data": "",
+        "corroboration_data": "",
+        "credibility_verdict": "",
+        "retrieved_sops": [],
+        "is_grounded": False,
+        "action_plan": "",
+        "malayalam_alert": "",
+        "dispatch_status": "IN_PROGRESS",
+    }
+
+    try:
+        result = await agent_graph.disaster_graph.ainvoke(initial_state, config=config)
+        snapshot = await agent_graph.disaster_graph.aget_state(config)
+
+        if snapshot.next:
+            _p_inc = result.get("parsed_incident") or {}
+            if _p_inc.get("lat") and _p_inc.get("lon"):
+                pin_record = {
+                    "thread_id": req.thread_id,
+                    "place": _p_inc.get("panchayat_or_location") or "Incident",
+                    "district": _p_inc.get("district") or "Kerala",
+                    "hazard": _p_inc.get("hazard_type") or "Alert",
+                    "urgency": _p_inc.get("urgency") or "MODERATE",
+                    "status": "PENDING",
+                    "lat": _p_inc["lat"],
+                    "lon": _p_inc["lon"],
+                }
+                _mcp.save_tactical_state(req.thread_id, pin_record, [])
+
+            return {
+                "thread_id": req.thread_id,
+                "status": "PENDING_DISTRICT_COLLECTOR_SIGN_OFF",
+                "credibility_verdict": result.get("credibility_verdict"),
+                "parsed_incident": result.get("parsed_incident"),
+                "live_weather": result.get("weather_data"),
+                "corroboration_data": result.get("corroboration_data"),
+                "is_grounded": result.get("is_grounded"),
+                "ksdma_action_plan": result.get("action_plan"),
+                "malayalam_alert_draft": result.get("malayalam_alert"),
+            }
+        return {"thread_id": req.thread_id, "status": result.get("dispatch_status", "COMPLETED")}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Orchestration error: {str(e)}")
+
+
+@app.post("/approve-dispatch")
+async def approve_dispatch(
+    req: ApproveRequest,
+    x_collector_pin: str = Header(default="", alias="X-Collector-Pin"),
+) -> dict[str, Any]:
+    expected_pin = os.environ.get("COLLECTOR_PIN", "").strip()
+    if expected_pin:
+        is_valid = secrets.compare_digest(
+            x_collector_pin.strip().encode("utf-8"),
+            expected_pin.encode("utf-8"),
+        )
+        if not is_valid:
+            raise HTTPException(status_code=401, detail="Unauthorized: Invalid District Collector PIN.")
+
+    config = {"configurable": {"thread_id": req.thread_id}}
+    snapshot = await agent_graph.disaster_graph.aget_state(config)
+    if not snapshot.values:
+        raise HTTPException(status_code=404, detail=f"No active incident found for thread_id '{req.thread_id}'")
+
+    try:
+        final_state = await agent_graph.disaster_graph.ainvoke(Command(resume=req.approve), config=config)
+        is_yes = req.approve.strip().lower() == "yes"
+        _p_inc = final_state.get("parsed_incident") or {}
+
+        if _p_inc.get("lat") and _p_inc.get("lon"):
+            pin_record = {
+                "thread_id": req.thread_id,
+                "place": _p_inc.get("panchayat_or_location") or "Incident",
+                "district": _p_inc.get("district") or "Kerala",
+                "hazard": _p_inc.get("hazard_type") or "Alert",
+                "urgency": _p_inc.get("urgency") or "MODERATE",
+                "status": "APPROVED" if is_yes else "REJECTED",
+                "lat": _p_inc["lat"],
+                "lon": _p_inc["lon"],
+            }
+            camps_records = []
+            if is_yes:
+                top3 = _mcp.get_nearest_relief_camps(float(_p_inc["lat"]), float(_p_inc["lon"]), limit=3)
+                for rank, c in enumerate(top3, 1):
+                    camps_records.append({
+                        "thread_id": req.thread_id,
+                        "incident_place": pin_record["place"],
+                        "rank": rank,
+                        **c,
+                    })
+            _mcp.save_tactical_state(req.thread_id, pin_record, camps_records)
+
+        return {
+            "thread_id": req.thread_id,
+            "collector_decision": req.approve,
+            "dispatch_status": final_state.get("dispatch_status"),
+            "parsed_incident": final_state.get("parsed_incident"),
+            "malayalam_alert_sent": final_state.get("malayalam_alert") if req.approve == "yes" else None,
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Dispatch resume error: {str(e)}")
+
+
+DASHBOARD_HTML = r"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KSDMA Emergency Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --primary-hover: #1e293b;
+      --accent: #0284c7;
+      --green-bg: #f0fdf4;
+      --green-text: #166534;
+      --green-border: #bbf7d0;
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+      --red-bg: #fef2f2;
+      --red-text: #991b1b;
+      --red-border: #fecaca;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.03em;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--green-text);
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .link-btn {
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .link-btn:hover { background: var(--bg); color: var(--text); }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+      .topbar, .container { padding-left: 18px; padding-right: 18px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+    }
+
+    .card-header {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 9px 12px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 116px;
+      line-height: 1.5;
+    }
+
+    .presets {
+      margin-top: 14px;
+      margin-bottom: 20px;
+    }
+
+    .preset-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      background: var(--primary);
+      border: none;
+      border-radius: 7px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      font-size: 13.5px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .briefing-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .location-heading {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .hazard-sub {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+    }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+    .badge-green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 3px;
+      color: var(--text);
+    }
+
+    .section {
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .section-body {
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      white-space: pre-wrap;
+    }
+
+    .malayalam-box {
+      font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #451a03;
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    details {
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    summary {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .raw-log {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+    }
+
+    .auth-panel {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+    .auth-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .auth-controls input { flex: 1; min-width: 180px; }
+
+    .btn-approve {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      background: #15803d;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+    .btn-approve:hover { background: #166534; }
+
+    .btn-reject {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      background: var(--surface);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+      border-radius: 7px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .btn-reject:hover { background: var(--red-bg); }
+
+    .result-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 500;
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .ledger-card {
+      margin-top: 28px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .mal-cell { font-family: 'Noto Sans Malayalam', sans-serif; max-width: 460px; }
+  </style>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SDMA</div>
+      <div>
+        <h1>Kerala State Emergency Operations</h1>
+        <p>Citizen Report Verification &amp; District Collector Alert Desk</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="status-pill"><span class="dot"></span> Telegram Broadcast Active</span>
+      <a class="link-btn" href="/docs" target="_blank">API Docs</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <!-- Left: Intake -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Citizen Emergency Report</span>
+          <span class="step-label">Step 1</span>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="threadId">Incident ID</label>
+            <input type="text" id="threadId" value="WAYANAD-4902" />
+          </div>
+          <div>
+            <label for="districtSelect">District</label>
+            <select id="districtSelect" onchange="updateIncidentId()">
+              <option value="Wayanad">Wayanad</option>
+              <option value="Idukki">Idukki</option>
+              <option value="Kollam">Kollam</option>
+              <option value="Alappuzha">Alappuzha</option>
+              <option value="Ernakulam">Ernakulam</option>
+              <option value="Kozhikode">Kozhikode</option>
+              <option value="Thrissur">Thrissur</option>
+              <option value="Malappuram">Malappuram</option>
+              <option value="Palakkad">Palakkad</option>
+              <option value="Kannur">Kannur</option>
+              <option value="Kasaragod">Kasaragod</option>
+              <option value="Kottayam">Kottayam</option>
+              <option value="Pathanamthitta">Pathanamthitta</option>
+              <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="rawReport">Field Message (Malayalam, Manglish, or English)</label>
+          <textarea id="rawReport">Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri</textarea>
+        </div>
+
+        <div class="presets">
+          <label>Sample Reports</label>
+          <div class="preset-list">
+            <button type="button" class="preset-btn" onclick="loadPreset('Wayanad', 'Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri')">Wayanad Landslide</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('Kollam', 'Kadakkal townil shaktamaya mazha, thodu karakavinju roadil vellam keri')">Kollam Flood</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('Idukki', 'Munnar gap roadil mannu idinju gathagatham thadasapettu')">Idukki Slope</button>
+            <button type="button" class="preset-btn" onclick="loadPreset('Alappuzha', 'Kuttanad padasekharathil madal veenu veedukalil vellam kayarunnu')">Alappuzha Waterlogging</button>
+          </div>
+        </div>
+
+        <button id="analyzeBtn" class="btn-primary" onclick="runTriage()">Verify Telemetry &amp; Draft Briefing</button>
+      </section>
+
+      <!-- Right: Collector Briefing -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">District Collector Decision Briefing</span>
+          <span class="step-label">Step 2</span>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          <h3>No active briefing</h3>
+          <p>Submit a field report on the left to cross-check live IMD rainfall telemetry, crowd reports, and KSDMA Orange Book protocols.</p>
+        </div>
+
+        <div id="briefingContent" style="display:none;">
+          <div class="briefing-top">
+            <div>
+              <div class="location-heading" id="locHeading">—</div>
+              <div class="hazard-sub" id="hazardSub">—</div>
+            </div>
+            <div class="badges" id="badgeGroup"></div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-box">
+              <div class="metric-label">24h Rain</div>
+              <div class="metric-val" id="mRain">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Topsoil (0–7cm)</div>
+              <div class="metric-val" id="mTopSoil">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Deep Soil</div>
+              <div class="metric-val" id="mDeepSoil">—</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">3h Reports</div>
+              <div class="metric-val" id="mReports">—</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Situation Summary</div>
+            <div class="section-body" id="summaryText">—</div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Recommended Collector Action (KSDMA Orange Book)</div>
+            <div class="section-body" id="actionPlanText">—</div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Public Malayalam Alert Draft</div>
+            <div class="malayalam-box" id="malayalamText">—</div>
+          </div>
+
+          <details>
+            <summary>View IMD Weather &amp; Crowd Corroboration Log</summary>
+            <div class="raw-log" id="telemetryLog">—</div>
+          </details>
+
+          <div class="auth-panel">
+            <label for="collectorPin">Collector Authorization PIN</label>
+            <div class="auth-controls">
+              <input type="password" id="collectorPin" placeholder="Enter COLLECTOR_PIN" />
+              <button class="btn-approve" id="approveBtn" onclick="submitDecision('yes')">Approve &amp; Send Telegram Alert</button>
+              <button class="btn-reject" id="rejectBtn" onclick="submitDecision('no')">Hold / Reject</button>
+            </div>
+            <div id="dispatchBanner" class="result-banner" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tactical Map -->
+    <section class="card ledger-card">
+      <div class="card-header">
+        <span class="card-title">Live KSDMA Tactical Map &amp; Rainfall Heatmap</span>
+        <span class="step-label">🟠 Pending &bull; 🟢 Approved &bull; 🟣 Top-3 Nearest KSDMA Camps &bull; IMD Rain</span>
+      </div>
+      <div id="tacticalMap" style="height:380px; border-radius:8px; border:1px solid var(--border); z-index:1;"></div>
+    </section>
+
+    <!-- Bottom: Audit Ledger -->
+    <section class="card ledger-card">
+      <div class="card-header">
+        <span class="card-title">Official Broadcast Ledger</span>
+        <span class="step-label" id="ledgerCount">0 Records</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Dispatch ID</th>
+              <th>District &amp; Panchayat</th>
+              <th>Severity</th>
+              <th>Malayalam Broadcast</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody">
+            <tr><td colspan="5" style="color:#64748b;">Loading dispatch records...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let tacticalMap = null;
+    let mapLayers = null;
+
+    function initTacticalMap() {
+      if (tacticalMap || typeof L === 'undefined') return;
+      const el = document.getElementById('tacticalMap');
+      if (!el) return;
+      tacticalMap = L.map('tacticalMap').setView([10.35, 76.45], 7);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 18
+      }).addTo(tacticalMap);
+      mapLayers = L.layerGroup().addTo(tacticalMap);
+    }
+
+    async function refreshTacticalMap(focusLat = 10.35, focusLon = 76.45, zoomLevel = 7) {
+      initTacticalMap();
+      if (!tacticalMap || !mapLayers) return;
+      try {
+        const res = await fetch(`/tactical-map-data?lat=${focusLat}&lon=${focusLon}`);
+        const data = await res.json();
+        mapLayers.clearLayers();
+
+        const heatPts = (data.rainfall_heat || []).map(p => [p[0], p[1], p[2]]);
+        if (heatPts.length && typeof L.heatLayer === 'function') {
+          L.heatLayer(heatPts, { radius: 42, blur: 28, maxZoom: 10 }).addTo(mapLayers);
+        }
+
+        (data.approved_camps || []).forEach(c => {
+          const capText = c.capacity ? ` &bull; Capacity: ${c.capacity}` : '';
+          L.circleMarker([c.lat, c.lon], {
+            radius: 9, color: '#ffffff', weight: 2.5, fillColor: '#9333ea', fillOpacity: 0.96
+          }).bindPopup(
+            `<strong>⛺ Official KSDMA Camp #${c.rank}</strong><br>` +
+            `<b>${c.name}</b>${c.pincode ? ' (PIN: ' + c.pincode + ')' : ''}<br>` +
+            `Distance from ${c.incident_place}: <b>${c.distance_km} km</b>${capText}`
+          ).addTo(mapLayers);
+        });
+
+        (data.facilities || []).forEach(f => {
+          const isHosp = f.type === 'hospital';
+          const color = isHosp ? '#16a34a' : '#0284c7';
+          const tag = isHosp ? 'Medical / CHC / PHC' : 'Designated Relief Camp';
+          L.circleMarker([f.lat, f.lon], {
+            radius: 6, color: '#fff', weight: 1.5, fillColor: color, fillOpacity: 0.9
+          }).bindPopup(`<strong>${f.name}</strong><br>${tag}${f.pincode ? ' &bull; PIN: ' + f.pincode : ''}`).addTo(mapLayers);
+        });
+
+        (data.incidents || []).forEach(inc => {
+          const st = (inc.status || 'PENDING').toUpperCase();
+          const c = st === 'APPROVED' ? '#16a34a' : (st === 'REJECTED' ? '#64748b' : '#f97316');
+          const label = st === 'APPROVED' ? 'APPROVED & DISPATCHED' : (st === 'REJECTED' ? 'REJECTED / HELD' : 'PENDING REVIEW');
+          L.circleMarker([inc.lat, inc.lon], {
+            radius: 10, color: '#fff', weight: 2.5, fillColor: c, fillOpacity: 0.95
+          }).bindPopup(`<strong>${inc.place}, ${inc.district}</strong><br>Hazard: ${inc.hazard}<br>Status: <b style="color:${c}">${label}</b>`).addTo(mapLayers);
+        });
+
+        if (zoomLevel > 7) {
+          tacticalMap.flyTo([focusLat, focusLon], zoomLevel, { duration: 1.0 });
+        }
+      } catch (e) {
+        console.error('Map refresh failed:', e);
+      }
+    }
+
+    function updateIncidentId() {
+      const dist = document.getElementById('districtSelect').value.toUpperCase();
+      const num = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('threadId').value = `${dist}-${num}`;
+    }
+
+    function loadPreset(district, text) {
+      document.getElementById('districtSelect').value = district;
+      document.getElementById('rawReport').value = text;
+      updateIncidentId();
+    }
+
+    async function runTriage() {
+      const btn = document.getElementById('analyzeBtn');
+      const threadId = document.getElementById('threadId').value.trim();
+      const rawReport = document.getElementById('rawReport').value.trim();
+      if (!rawReport) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Analyzing report & checking telemetry...';
+      document.getElementById('dispatchBanner').style.display = 'none';
+
+      try {
+        const res = await fetch('/coordinate-response', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ thread_id: threadId, raw_report: rawReport })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Request failed');
+
+        const parsed = data.parsed_incident || {};
+        const weather = data.live_weather || data.weather_data || '';
+        const crowd = data.corroboration_data || '';
+
+        document.getElementById('emptyState').style.display = 'none';
+        document.getElementById('briefingContent').style.display = 'block';
+
+        const placeLabel = parsed.panchayat_or_location || parsed.panchayat || 'Local';
+        document.getElementById('locHeading').textContent = `${placeLabel}, ${parsed.district || 'Kerala'}`;
+        document.getElementById('hazardSub').textContent = `Detected Hazard: ${parsed.hazard_type || 'Weather Alert'}`;
+
+        const sev = (parsed.urgency || parsed.severity || 'MODERATE').toUpperCase();
+        const badgeClass = sev.includes('RED') || sev.includes('HIGH') || sev.includes('CRITICAL') ? 'badge-red' : 'badge-amber';
+        document.getElementById('badgeGroup').innerHTML = `
+          <span class="badge">${data.credibility_verdict || 'PENDING REVIEW'}</span>
+          <span class="badge ${badgeClass}">${sev}</span>
+        `;
+
+        const rainMatch = weather.match(/Past 24h Cumulative Rain:\s*([\d.]+)\s*mm/i);
+        const topMatch = weather.match(/Top \(0-7cm\)\s*=\s*([\d.]+)/i);
+        const deepMatch = weather.match(/Deep \(7-28cm\)\s*=\s*([\d.]+)/i);
+        const countMatch = crowd.match(/Past 3h Count:\s*(\d+)/i);
+
+        document.getElementById('mRain').textContent = rainMatch ? `${rainMatch[1]} mm` : '0.0 mm';
+        document.getElementById('mTopSoil').textContent = topMatch ? `${topMatch[1]} m³` : '—';
+        document.getElementById('mDeepSoil').textContent = deepMatch ? `${deepMatch[1]} m³` : '—';
+        document.getElementById('mReports').textContent = countMatch ? `${countMatch[1]}` : '1';
+
+        document.getElementById('summaryText').textContent = parsed.english_summary || rawReport;
+        document.getElementById('actionPlanText').textContent = data.ksdma_action_plan || data.action_plan || '—';
+        document.getElementById('malayalamText').textContent = data.malayalam_alert_draft || data.malayalam_alert || '—';
+        document.getElementById('telemetryLog').textContent = `${weather}\n\n${crowd}`;
+
+        if (parsed.lat && parsed.lon) {
+          window._lastIncidentLat = parsed.lat;
+          window._lastIncidentLon = parsed.lon;
+          refreshTacticalMap(parsed.lat, parsed.lon, 12);
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify Telemetry & Draft Briefing';
+      }
+    }
+
+    async function submitDecision(decision) {
+      const threadId = document.getElementById('threadId').value.trim();
+      const pin = document.getElementById('collectorPin').value.trim();
+      const approveBtn = document.getElementById('approveBtn');
+      const rejectBtn = document.getElementById('rejectBtn');
+      const banner = document.getElementById('dispatchBanner');
+
+      if (decision === 'yes' && !pin) {
+        banner.style.display = 'block';
+        banner.style.background = '#fef2f2';
+        banner.style.color = '#991b1b';
+        banner.style.borderColor = '#fecaca';
+        banner.textContent = 'Please enter the Collector Authorization PIN first.';
+        return;
+      }
+
+      approveBtn.disabled = true;
+      rejectBtn.disabled = true;
+      banner.style.display = 'block';
+      banner.style.background = '#f8fafc';
+      banner.style.color = '#334155';
+      banner.style.borderColor = '#cbd5e1';
+      banner.textContent = decision === 'yes' ? 'Authorizing & broadcasting to Telegram...' : 'Recording hold/rejection...';
+
+      try {
+        const res = await fetch('/approve-dispatch', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Collector-Pin': pin
+          },
+          body: JSON.stringify({ thread_id: threadId, approve: decision })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          const msg = Array.isArray(data.detail)
+            ? data.detail.map(e => `${e.loc.join('.')}: ${e.msg}`).join(' | ')
+            : (data.detail || 'Authorization failed');
+          throw new Error(msg);
+        }
+
+        banner.style.background = '#f0fdf4';
+        banner.style.color = '#166534';
+        banner.style.borderColor = '#bbf7d0';
+        banner.textContent = data.dispatch_status || data.dispatch_receipt || data.status || 'Broadcast Confirmed';
+        loadDispatches();
+        const curLat = window._lastIncidentLat || 10.35;
+        const curLon = window._lastIncidentLon || 76.45;
+        refreshTacticalMap(curLat, curLon, window._lastIncidentLat ? 12 : 7);
+      } catch (err) {
+        banner.style.background = '#fef2f2';
+        banner.style.color = '#991b1b';
+        banner.style.borderColor = '#fecaca';
+        banner.textContent = 'Error: ' + err.message;
+      } finally {
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+      }
+    }
+
+    async function loadDispatches() {
+      try {
+        const res = await fetch('/dispatches');
+        const payload = await res.json();
+        const rows = Array.isArray(payload)
+          ? payload
+          : (payload.dispatches || payload.records || payload.items || []);
+        const tbody = document.getElementById('ledgerBody');
+        document.getElementById('ledgerCount').textContent = `${rows.length} Records`;
+
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No dispatches recorded yet.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = rows.map(r => {
+          const sev = (r.alert_level || r.severity || '').toUpperCase();
+          const sevClass = sev.includes('RED') || sev.includes('HIGH') || sev.includes('CRITICAL') ? 'badge-red' : 'badge-amber';
+          const ok = (r.status || '').includes('SENT') || (r.status || '').includes('CONFIRMED');
+          return `
+            <tr>
+              <td class="mono">${r.dispatch_id}</td>
+              <td><strong>${r.district}</strong> <span style="color:#64748b;">(${r.panchayat})</span></td>
+              <td><span class="badge ${sevClass}">${sev}</span></td>
+              <td class="mal-cell">${r.malayalam_msg || r.malayalam_alert || ''}</td>
+              <td><span class="badge ${ok ? 'badge-green' : ''}">${r.status}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadDispatches();
+    refreshTacticalMap();
+  </script>
+</body>
+</html>"""
+
+@app.get("/", response_class=HTMLResponse)
+async def collector_dashboard():
+    return DASHBOARD_HTML
