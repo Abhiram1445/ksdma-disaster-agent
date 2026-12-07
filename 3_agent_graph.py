@@ -189,7 +189,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
     if groq_key:
         client = Groq(api_key=groq_key)
         comp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+            model="llama-3.3-70b-versatile",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Citizen Report: {raw_report}"},
@@ -382,7 +382,7 @@ def _resolve_active_groq_model(client: Groq) -> str:
         "llama-3.3-70b-versatile",
         "meta-llama/llama-4-maverick-17b-128e-instruct",
         "meta-llama/llama-4-scout-17b-16e-instruct",
-        "llama-3.1-8b-instant",
+        "llama-3.3-70b-versatile",
     ]
     try:
         available = {m.id for m in client.models.list().data}
@@ -394,7 +394,7 @@ def _resolve_active_groq_model(client: Groq) -> str:
                 return m_id
     except Exception:
         pass
-    return "llama-3.1-8b-instant"
+    return "llama-3.3-70b-versatile"
 
 
 def grounding_and_draft_node(state: DisasterAgentState) -> dict:
