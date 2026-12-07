@@ -431,7 +431,7 @@ Output ONLY raw JSON:
         model=active_model,
         messages=[{"role": "user", "content": prompt}],
         temperature=0.1,
-        max_tokens=900,
+        max_tokens=1400,
     )
 
     raw_resp = completion.choices[0].message.content or ""
@@ -449,10 +449,16 @@ Output ONLY raw JSON:
         is_grounded = bool(data.get("is_grounded", True))
         action_plan = data.get("ksdma_action_plan") or "Verify via Village Officer and prepare relief camps per KSDMA Orange Book [Page 38]."
         malayalam_alert = data.get("malayalam_alert") or fallback_ml
-    except Exception:
-        credibility_verdict = "NEEDS_FIELD_VERIFICATION"
-        is_grounded = True
-        action_plan = "Verify via Village Officer and prepare relief camps per KSDMA Orange Book [Page 38]."
+    except Exception as _ge:
+        print(f"⚠️ Groq briefing JSON parse fallback ({_ge}) | raw={cleaned_resp[:220]}", flush=True)
+        credibility_verdict = "CONFIRMED_EMERGENCY" if ("IMD_RED" in weather or "IMD_ORANGE" in weather or "CROWD_CLUSTER" in corroboration) else "NEEDS_FIELD_VERIFICATION"
+        is_grounded = bool(state["retrieved_sops"])
+        sop_ref = state["retrieved_sops"][0][:280].replace("\n", " ") if state["retrieved_sops"] else "KSDMA Orange Book DEOC & Relief Camp Protocol"
+        action_plan = (
+            f"1. Alert DEOC {district} and dispatch Village Officer/Revenue team to {location} ({incident.get('hazard_type', 'Hazard')}).\n"
+            f"2. Telemetry & Crowd Check: {weather.splitlines()[-1] if weather else 'Check IMD feed'} | {corroboration.splitlines()[1] if len(corroboration.splitlines()) > 1 else '1 report'}.\n"
+            f"3. SOP Reference: {sop_ref}"
+        )
         malayalam_alert = fallback_ml
 
     return {
