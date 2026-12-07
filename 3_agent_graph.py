@@ -120,14 +120,17 @@ def find_adapter_path() -> str | None:
 def load_local_qwen_adapter():
     """Lazy-import torch/transformers/peft only when running locally on GPU without MODAL_PARSER_URL."""
     global _qwen_model, _qwen_tokenizer
-    if os.environ.get("MODAL_PARSER_URL", "").strip():
+    if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip():
         return None, None
     if _qwen_model is not None and _qwen_tokenizer is not None:
         return _qwen_model, _qwen_tokenizer
 
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-    from peft import PeftModel
+    try:
+        import torch
+        from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+        from peft import PeftModel
+    except ImportError:
+        return None, None
 
     print("🚀 Loading 4-bit Qwen/Qwen2.5-3B-Instruct + QLoRA/DPO adapter onto GPU...")
     bnb_config = BitsAndBytesConfig(
@@ -163,7 +166,7 @@ def load_local_qwen_adapter():
 
 def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
     """Call Modal Qwen2.5-3B-KSDMA endpoint over HTTP, with Groq fallback if Modal is unreachable."""
-    modal_url = os.environ.get("MODAL_PARSER_URL", "").strip()
+    modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
     if modal_url:
         try:
             resp = requests.post(
@@ -241,7 +244,7 @@ def parse_citizen_report(state: DisasterAgentState) -> dict:
     )
 
     parsed_raw = {}
-    if os.environ.get("MODAL_PARSER_URL", "").strip():
+    if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip():
         try:
             parsed_raw = _parse_via_modal_or_groq(raw_report, system_prompt)
         except Exception:

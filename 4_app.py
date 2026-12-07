@@ -24,7 +24,7 @@ GEOCODER_DB_PATH = os.environ.get("GEOCODER_DB_PATH", os.path.join(BASE_DIR, "ke
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     _mcp._init_db()
-    modal_url = os.environ.get("MODAL_PARSER_URL", "").strip()
+    modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
     if modal_url:
         print(f"🌐 [Startup] Production Mode: Using Modal parser endpoint ({modal_url})")
     else:
@@ -56,7 +56,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "KSDMA Disaster Response Orchestrator",
-        "parser_mode": "modal_remote" if os.environ.get("MODAL_PARSER_URL", "").strip() else "local_gpu",
+        "parser_mode": "modal_remote" if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip() else "local_gpu",
         "db_mode": "supabase_postgres" if os.environ.get("SUPABASE_DB_URL", "").strip() else "local_sqlite",
     }
 
