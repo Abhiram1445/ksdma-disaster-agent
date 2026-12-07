@@ -172,7 +172,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
             resp = requests.post(
                 modal_url,
                 json={"report_text": raw_report, "max_new_tokens": 220},
-                timeout=60,
+                timeout=18,
             )
             if resp.status_code == 200:
                 payload = resp.json()
@@ -316,6 +316,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
         else state.get("raw_report", "")
     )
 
+    print(f"⏱️ [1/4] Parsed incident: {incident}", flush=True)
     weather_report = await call_mcp_tool(
         "get_live_district_weather", {"district": district, "landmark": _search_landmark}
     )
@@ -359,6 +360,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     elif "CORROBORATED_BY_SECOND_WITNESS" in corroboration_report and updated_incident["urgency"] == "LOW":
         updated_incident["urgency"] = "MODERATE"
 
+    print("⏱️ [2/4] Weather & corroboration complete, running RAG...", flush=True)
     primary_query = f"{hazard} {district} District Collector evacuation relief camp warning protocol"
     sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": primary_query})
 
@@ -366,6 +368,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
         refined_query = f"{hazard} evacuation District Emergency Operations Centre relief camp"
         sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": refined_query})
 
+    print("⏱️ [3/4] RAG complete, generating Groq briefing...", flush=True)
     sop_chunks = [chunk.strip() for chunk in sop_result.split("\n\n---\n\n") if chunk.strip()]
     return {
         "parsed_incident": updated_incident,
