@@ -87,7 +87,7 @@ def resolve_kerala_geography(raw_report: str, llm_district: str, llm_location: s
             candidates_to_try.append(tok)
 
     for cand in candidates_to_try:
-        geo = _mcp_mod.resolve_kerala_location(landmark=cand, district="")
+        geo = _mcp_mod.resolve_kerala_location(landmark=cand, district=llm_district if llm_district.lower() not in {"unknown", "kerala"} else "")
         if geo.get("source", "").startswith("LOCAL_GAZETTEER"):
             place = geo["matched_name"]
             dist = geo["district"] or llm_district.strip().title()
