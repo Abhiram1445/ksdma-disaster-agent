@@ -1,5 +1,4 @@
 import os
-import glob
 import json
 import re
 import asyncio
@@ -13,18 +12,11 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-BASE_MODEL_ID = "Qwen/Qwen2.5-3B-Instruct"
-DEFAULT_ADAPTER_PATH = os.environ.get(
-    "ADAPTER_PATH",
-    "/content/drive/MyDrive/Kerala_Disaster_Management/qwen2.5_3b_kerala_sft_dpo",
-)
+MODAL_PARSER_URL = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
 
 _mcp_spec = importlib.util.spec_from_file_location("ksdma_mcp_tools", os.path.join(BASE_DIR, "2_mcp_server.py"))
 _mcp_mod = importlib.util.module_from_spec(_mcp_spec)
 _mcp_spec.loader.exec_module(_mcp_mod)
-
-_qwen_model = None
-_qwen_tokenizer = None
 
 MANGLISH_NOISE_WORDS = {
     "nalla", "mazha", "maza", "ond", "und", "veedukalil", "vellam", "keri",
@@ -47,21 +39,6 @@ DISTRICT_MALAYALAM = {
     "Wayanad": "വയനാട്",
     "Kannur": "കണ്ണൂർ",
     "Kasaragod": "കാസർഗോഡ്",
-}
-
-PLACE_MALAYALAM = {
-    "munnar": "മൂന്നാർ",
-    "meppadi": "മേപ്പാടി",
-    "kadakkal": "കടയ്ക്കൽ",
-    "kuttanad": "കുട്ടനാട്",
-    "chalakudy": "ചാലക്കുടി",
-    "nilambur": "നിലമ്പൂർ",
-    "iritty": "ഇരിട്ടി",
-    "thamarassery": "താമരശ്ശേരി",
-    "ponmudi": "പൊന്മുടി",
-    "vagamon": "വാഗമൺ",
-    "devikulam": "ദേവികുളം",
-    "adimali": "അടിമാലി",
 }
 
 MANGLISH_HAZARD_GLOSSARY = [
@@ -90,8 +67,7 @@ MANGLISH_HAZARD_GLOSSARY = [
 
 def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
     txt = (raw_report or "").lower()
-    matched_hazards = []
-    matched_phrases = []
+    matched_hazards, matched_phrases = [], []
 
     for keywords, haz_label, eng_phrase in MANGLISH_HAZARD_GLOSSARY:
         if any(k in txt for k in keywords):
@@ -154,85 +130,37 @@ def resolve_kerala_geography(raw_report: str, llm_district: str, llm_location: s
     ]
     cleaned_location = clean_loc_parts[0] if clean_loc_parts else (llm_location or "").strip()
 
-    candidates_to_try = []
+    candidates = []
     if cleaned_location and cleaned_location.lower() not in {"unknown", "reported area", "unknown location", "local"}:
-        candidates_to_try.append(cleaned_location)
+        candidates.append(cleaned_location)
 
-    report_tokens = [
-        w for w in re.findall(r"[A-Za-z]{4,}", raw_report or "")
-        if w.lower() not in MANGLISH_NOISE_WORDS and w.lower() not in {
-            "heavy", "rain", "flood", "water", "landslide", "house", "houses", "road",
-            "bridge", "area", "urgent", "entered", "thudarnnu", "peyyunnu", "kayarunnu",
-            "thadasapettu", "idiyan", "idinju", "veenu", "karakavinju", "shaktamaya",
-            "gathagatham", "mannu", "thodu", "padasekharathil", "madal", "townil",
-        }
-    ]
-    for tok in report_tokens:
-        if tok not in candidates_to_try:
-            candidates_to_try.append(tok)
+    stop_tokens = MANGLISH_NOISE_WORDS | {
+        "heavy", "rain", "flood", "water", "landslide", "house", "houses", "road",
+        "bridge", "area", "urgent", "entered", "thudarnnu", "peyyunnu", "kayarunnu",
+        "thadasapettu", "idiyan", "idinju", "veenu", "karakavinju", "shaktamaya",
+        "gathagatham", "mannu", "thodu", "padasekharathil", "madal", "townil",
+    }
+    for tok in re.findall(r"[A-Za-z]{4,}", raw_report or ""):
+        if tok.lower() not in stop_tokens and tok not in candidates:
+            candidates.append(tok)
 
-    for cand in candidates_to_try:
-        geo = _mcp_mod.resolve_kerala_location(landmark=cand, district=llm_district if llm_district.lower() not in {"unknown", "kerala"} else "")
+    dist_hint = llm_district if llm_district.lower() not in {"unknown", "kerala"} else ""
+    for cand in candidates:
+        geo = _mcp_mod.resolve_kerala_location(landmark=cand, district=dist_hint)
         if geo.get("source", "").startswith("LOCAL_GAZETTEER"):
             place = geo["matched_name"]
             dist = geo["district"] or llm_district.strip().title()
             pin = geo.get("pincode", "").strip()
-            formatted_place = f"{place} (PIN: {pin})" if pin else place
-            return dist, formatted_place
+            return dist, (f"{place} (PIN: {pin})" if pin else place)
 
     return llm_district.strip().title(), cleaned_location or "Reported Area"
 
 
-def find_adapter_path() -> str | None:
-    if os.path.exists(DEFAULT_ADAPTER_PATH):
-        return DEFAULT_ADAPTER_PATH
-    matches = glob.glob("/content/drive/MyDrive/**/qwen2.5_3b_kerala_sft_dpo", recursive=True)
-    if matches:
-        return matches[0]
-    cfg_matches = glob.glob("/content/drive/MyDrive/**/*kerala*sft*dpo*/adapter_config.json", recursive=True)
-    if cfg_matches:
-        return os.path.dirname(cfg_matches[0])
-    return None
-
-
-def load_local_qwen_adapter():
-    global _qwen_model, _qwen_tokenizer
-    if _qwen_model is not None and _qwen_tokenizer is not None:
-        return _qwen_model, _qwen_tokenizer
-
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
-    from peft import PeftModel
-
-    bnb_config = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.float16,
-        bnb_4bit_use_double_quant=True,
-    )
-    _qwen_tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL_ID, trust_remote_code=True)
-    if _qwen_tokenizer.pad_token is None:
-        _qwen_tokenizer.pad_token = _qwen_tokenizer.eos_token
-
-    base_model = AutoModelForCausalLM.from_pretrained(
-        BASE_MODEL_ID,
-        quantization_config=bnb_config,
-        device_map="auto",
-        attn_implementation="sdpa",
-        trust_remote_code=True,
-    )
-    resolved_adapter = find_adapter_path()
-    _qwen_model = PeftModel.from_pretrained(base_model, resolved_adapter) if resolved_adapter else base_model
-    _qwen_model.eval()
-    return _qwen_model, _qwen_tokenizer
-
-
 def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
-    modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
-    if modal_url:
+    if MODAL_PARSER_URL:
         try:
             resp = requests.post(
-                modal_url,
+                MODAL_PARSER_URL,
                 json={"report_text": raw_report, "max_new_tokens": 220},
                 timeout=65,
             )
@@ -240,8 +168,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
                 payload = resp.json()
                 if isinstance(payload.get("parsed"), dict):
                     return payload["parsed"]
-                raw_out = payload.get("raw_output", "")
-                m = re.search(r"\{.*\}", raw_out, re.DOTALL)
+                m = re.search(r"\{.*\}", payload.get("raw_output", ""), re.DOTALL)
                 if m:
                     return json.loads(m.group(0))
         except Exception as e:
@@ -259,8 +186,7 @@ def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
             temperature=0.0,
             max_tokens=220,
         )
-        raw_out = comp.choices[0].message.content or ""
-        m = re.search(r"\{.*\}", raw_out, re.DOTALL)
+        m = re.search(r"\{.*\}", comp.choices[0].message.content or "", re.DOTALL)
         if m:
             return json.loads(m.group(0))
     return {}
@@ -314,7 +240,7 @@ def _resolve_active_vision_model(client: Groq) -> list[str]:
     return candidates
 
 
-def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: str) -> str:
+def _analyze_hazard_image_sync(image_base64: str) -> str:
     if not image_base64 or not image_base64.startswith("data:image"):
         return "NO_IMAGE_ATTACHED"
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -364,13 +290,11 @@ def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: 
 
 
 async def call_mcp_tool(tool_name: str, arguments: dict) -> str:
-    fn = getattr(_mcp_mod, tool_name)
-    return await asyncio.to_thread(fn, **arguments)
+    return await asyncio.to_thread(getattr(_mcp_mod, tool_name), **arguments)
 
 
 def parse_citizen_report(state: DisasterAgentState) -> dict:
     raw_report = state["raw_report"]
-
     system_prompt = (
         "You are a Kerala State Disaster Management Authority (KSDMA) emergency intake parser. "
         "Extract structured incident intelligence from citizen reports written in Manglish, Malayalam, or English. "
@@ -380,36 +304,10 @@ def parse_citizen_report(state: DisasterAgentState) -> dict:
         '"urgency": "LOW|MODERATE|HIGH|CRITICAL", "english_summary": "..."}.'
     )
 
-    parsed_raw = {}
-    if os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip():
-        try:
-            parsed_raw = _parse_via_modal_or_groq(raw_report, system_prompt)
-        except Exception:
-            parsed_raw = {}
-    else:
-        import torch
-        model, tokenizer = load_local_qwen_adapter()
-        messages = [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Citizen Report: {raw_report}"},
-        ]
-        prompt_text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
-        with torch.no_grad():
-            outputs = model.generate(
-                **inputs,
-                max_new_tokens=220,
-                do_sample=False,
-                pad_token_id=tokenizer.pad_token_id,
-            )
-        generated_tokens = outputs[0][inputs["input_ids"].shape[1]:]
-        raw_output = tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
-        json_match = re.search(r"\{.*\}", raw_output, re.DOTALL)
-        if json_match:
-            try:
-                parsed_raw = json.loads(json_match.group(0))
-            except Exception:
-                parsed_raw = {}
+    try:
+        parsed_raw = _parse_via_modal_or_groq(raw_report, system_prompt)
+    except Exception:
+        parsed_raw = {}
 
     try:
         resolved_dist, resolved_loc = resolve_kerala_geography(
@@ -439,43 +337,41 @@ def parse_citizen_report(state: DisasterAgentState) -> dict:
             english_summary=raw_report,
         )
 
-    enriched = _enrich_manglish_incident(raw_report, validated.model_dump())
-    return {"parsed_incident": enriched}
+    return {"parsed_incident": _enrich_manglish_incident(raw_report, validated.model_dump())}
 
 
 async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     incident = state["parsed_incident"]
     district = incident.get("district", "Kollam")
     panchayat = incident.get("panchayat_or_location", "Unknown")
-    _clean_panch = re.sub(r"\s*\(PIN:\s*\d+\)", "", panchayat or "").strip()
-    _search_landmark = (
-        _clean_panch
-        if _clean_panch and _clean_panch.lower() not in {"unknown", "unknown location", "local"}
+    clean_panch = re.sub(r"\s*\(PIN:\s*\d+\)", "", panchayat or "").strip()
+    search_landmark = (
+        clean_panch
+        if clean_panch and clean_panch.lower() not in {"unknown", "unknown location", "local"}
         else state.get("raw_report", "")
     )
 
     print(f"⏱️ [1/4] Parsed incident: {incident}", flush=True)
     weather_report, visual_report = await asyncio.gather(
-        call_mcp_tool("get_live_district_weather", {"district": district, "landmark": _search_landmark}),
-        asyncio.to_thread(_analyze_hazard_image_sync, state.get("image_base64", ""), state["raw_report"], incident.get("hazard_type", "Flood")),
+        call_mcp_tool("get_live_district_weather", {"district": district, "landmark": search_landmark}),
+        asyncio.to_thread(_analyze_hazard_image_sync, state.get("image_base64", "")),
     )
-    _gm = re.search(
+
+    gm = re.search(
         r"GEO_META\|place=([^|]*)\|district=([^|]*)\|pin=([^|]*)\|lat=([^|]*)\|lon=([^|]*)\|",
         str(weather_report),
     )
-    if _gm:
-        incident["lat"] = float(_gm.group(4))
-        incident["lon"] = float(_gm.group(5))
-        _g_place = _gm.group(1).strip()
-        _g_dist = _gm.group(2).strip()
-        _g_pin = _gm.group(3).strip()
-        if _g_dist and _g_dist.lower() != "kerala":
-            district = _g_dist
-            incident["district"] = _g_dist
-        if _g_place:
-            panchayat = f"{_g_place} (PIN: {_g_pin})" if _g_pin else _g_place
-        elif _g_pin and _g_pin not in str(panchayat):
-            panchayat = f"{panchayat} (PIN: {_g_pin})"
+    if gm:
+        incident["lat"] = float(gm.group(4))
+        incident["lon"] = float(gm.group(5))
+        g_place, g_dist, g_pin = gm.group(1).strip(), gm.group(2).strip(), gm.group(3).strip()
+        if g_dist and g_dist.lower() != "kerala":
+            district = g_dist
+            incident["district"] = g_dist
+        if g_place:
+            panchayat = f"{g_place} (PIN: {g_pin})" if g_pin else g_place
+        elif g_pin and g_pin not in str(panchayat):
+            panchayat = f"{panchayat} (PIN: {g_pin})"
         incident["panchayat_or_location"] = panchayat
 
     print("⏱️ [2/4] Weather resolved, logging corroboration...", flush=True)
@@ -500,12 +396,15 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
         updated_incident["urgency"] = "MODERATE"
 
     print("⏱️ [3/4] Corroboration done, searching KSDMA Orange Book...", flush=True)
-    primary_query = f"{hazard} {district} District Collector evacuation relief camp warning protocol"
-    sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": primary_query})
-
+    sop_result = await call_mcp_tool(
+        "search_ksdma_protocols",
+        {"query": f"{hazard} {district} District Collector evacuation relief camp warning protocol"},
+    )
     if "LOW_CONFIDENCE_RETRIEVAL" in sop_result:
-        refined_query = f"{hazard} evacuation District Emergency Operations Centre relief camp"
-        sop_result = await call_mcp_tool("search_ksdma_protocols", {"query": refined_query})
+        sop_result = await call_mcp_tool(
+            "search_ksdma_protocols",
+            {"query": f"{hazard} evacuation District Emergency Operations Centre relief camp"},
+        )
 
     print("⏱️ [4/4] Drafting Collector briefing via Groq...", flush=True)
     sop_chunks = [chunk.strip() for chunk in sop_result.split("\n\n---\n\n") if chunk.strip()]
@@ -519,11 +418,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
 
 
 def _resolve_active_groq_model(client: Groq) -> str:
-    preferred = [
-        "openai/gpt-oss-120b",
-        "qwen/qwen3.8-27b",
-        "openai/gpt-oss-20b",
-    ]
+    preferred = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
     try:
         available = {m.id for m in client.models.list().data}
         for candidate in preferred:
@@ -593,14 +488,13 @@ Output ONLY raw JSON:
         max_tokens=1400,
     )
 
-    raw_resp = completion.choices[0].message.content or ""
-    cleaned_resp = re.sub(r"<think>.*?</think>", "", raw_resp, flags=re.DOTALL).strip()
+    cleaned_resp = re.sub(r"<think>.*?</think>", "", completion.choices[0].message.content or "", flags=re.DOTALL).strip()
     json_match = re.search(r"\{.*\}", cleaned_resp, re.DOTALL)
 
-    _dist_ml = DISTRICT_MALAYALAM.get(district, district)
-    _loc_ml = PLACE_MALAYALAM.get(re.sub(r"\s*\(PIN:.*", "", location).lower().strip(), location)
+    dist_ml = DISTRICT_MALAYALAM.get(district, district)
+    clean_loc = re.sub(r"\s*\(PIN:.*", "", location).strip()
     fallback_ml = (
-        f"KSDMA ജാഗ്രതാ നിർദ്ദേശം ({_dist_ml} - {_loc_ml}): "
+        f"KSDMA ജാഗ്രതാ നിർദ്ദേശം ({dist_ml} - {clean_loc}): "
         f"പ്രദേശത്ത് പ്രതികൂല കാലാവസ്ഥയും ഗതാഗത തടസ്സവും റിപ്പോർട്ട് ചെയ്തിട്ടുള്ളതിനാൽ പൊതുജനങ്ങൾ ജാഗ്രത പാലിക്കുക. "
         f"അടിയന്തര സഹായത്തിന് 1077 എന്ന നമ്പറിൽ ബന്ധപ്പെടുക."
     )
@@ -611,8 +505,8 @@ Output ONLY raw JSON:
         is_grounded = bool(data.get("is_grounded", True))
         action_plan = data.get("ksdma_action_plan") or "• Verify via Village Officer and prepare relief camps per KSDMA Orange Book [Page 38]."
         malayalam_alert = _fix_malayalam_names(data.get("malayalam_alert") or fallback_ml)
-    except Exception as _ge:
-        print(f"⚠️ Groq briefing JSON parse fallback ({_ge}) | raw={cleaned_resp[:220]}", flush=True)
+    except Exception as ge:
+        print(f"⚠️ Groq briefing JSON parse fallback ({ge}) | raw={cleaned_resp[:220]}", flush=True)
         credibility_verdict = "CONFIRMED_EMERGENCY" if ("IMD_RED" in weather or "IMD_ORANGE" in weather or "CROWD_CLUSTER" in corroboration) else "NEEDS_FIELD_VERIFICATION"
         is_grounded = bool(state["retrieved_sops"])
         sop_ref = state["retrieved_sops"][0][:280].replace("\n", " ") if state["retrieved_sops"] else "KSDMA Orange Book DEOC & Relief Camp Protocol"
@@ -670,8 +564,7 @@ async def human_approval_gate(state: DisasterAgentState) -> dict:
             "dispatch_status": f"CONFIRMED ({confirmed_hazard}) at {loc_str}, {dist_str} — {dispatch_result}",
             "confirmed_hazard": confirmed_hazard,
         }
-    else:
-        return {"dispatch_status": "CANCELLED_BY_COLLECTOR", "confirmed_hazard": ""}
+    return {"dispatch_status": "CANCELLED_BY_COLLECTOR", "confirmed_hazard": ""}
 
 
 def build_disaster_graph():
