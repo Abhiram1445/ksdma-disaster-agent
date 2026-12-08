@@ -1451,10 +1451,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     function renderFormattedActionPlan(rawText) {
-      const text = (rawText || '—').trim();
+      let text = (rawText || '—').trim();
+      // Remove leading preamble like "District Collector, Idukki:" before numbered steps
+      text = text.replace(/^District Collector[^:\n]*:\s*/i, '');
+      // Split by newlines, bullet symbols, or inline numbered markers like "1) ", "2) ", "1. "
       const lines = text
-        .split(/\n+|(?=\s*[•\-\*]\s+)/)
-        .map(l => l.replace(/^[•\-\*\d\.\)]+\s*/, '').trim())
+        .split(/\n+|(?=\s*[•\-\*]\s+)|(?=\s*\b\d+[\)\.]\s+)/)
+        .map(l => l.replace(/^[•\-\*]+\s*/, '').replace(/^\d+[\)\.]\s*/, '').trim())
         .filter(Boolean);
 
       const items = (lines.length > 1 ? lines : text.split(/(?<=\.)\s+(?=[A-Z])/).filter(Boolean))

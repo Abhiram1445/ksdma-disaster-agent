@@ -247,53 +247,95 @@ PLACE_MALAYALAM = {
 }
 
 
-def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
-    """Normalize common Kerala Manglish hazard terms (maram, vellam, mazha, tadassam) for the 3B parser."""
-    txt = (raw_report or "").lower()
-    has_maram = any(w in txt for w in ("maram", "marangal", "kombu", "tree"))
-    has_tadassam = any(w in txt for w in ("tadassam", "thadassam", "thadasapettu", "block", "roadil", "gathagatham"))
-    has_landslide = any(w in txt for w in ("urulpottal", "urulpott", "mannu idinju", "mannidichil", "kunnu idiyan", "landslide", "mudslide"))
-    has_vellam = any(w in txt for w in ("vellam", "vellappokkam", "vellapokkam", "kayarunnu", "keri", "thodu", "puzha", "flood", "waterlog"))
-    has_mazha = any(w in txt for w in ("mazha", "kanatha mazha", "shaktamaya mazha", "rain"))
+MANGLISH_HAZARD_GLOSSARY = [
+    # Landslide & Slope Hazards
+    (("urulpottal", "urulpott"), "Landslide / Debris Flow", "landslide / debris flow"),
+    (("mannidichil", "mannu idinju", "mannidinju"), "Landslide / Mudslide", "mudslide / earth collapse"),
+    (("kunnidichil", "kunnu idiyan", "kunnu idinju"), "Landslide / Hill Collapse", "hill slope collapse"),
+    (("kallu urundu", "kallurundu"), "Rockfall", "rocks rolling down onto road"),
+    (("cheril",), "Mud / Slush Hazard", "heavy mud and slush accumulation"),
+    # Tree, Wind & Electrical Hazards
+    (("maram kadapuzhi",), "Uprooted Tree / Road Blockage", "uprooted tree blocking the road"),
+    (("maram veenu", "maram"), "Fallen Tree / Road Blockage", "tree fallen across the road"),
+    (("kombu odinju", "kombu veenu", "kombu"), "Fallen Branch / Road Blockage", "snapped tree branch blocking the road"),
+    (("post odinju", "kambi potti"), "Downed Electric Pole / Live Wire", "snapped electric pole / broken power line"),
+    (("kodunkattu", "kattu adichu"), "Storm / Strong Gale", "severe storm winds"),
+    # Flood & Water Hazards
+    (("malamvellappokkam",), "Flash Flood", "sudden flash flood"),
+    (("ozhukkil pettu",), "Swept in Water Current", "person/vehicle caught in strong water current"),
+    (("mungi",), "Submergence / Drowning Risk", "area/vehicle submerged in deep water"),
+    (("karayidinju",), "Riverbank Collapse / Erosion", "riverbank collapse and erosion"),
+    (("vellappokkam", "vellapokkam"), "Flood", "active flooding"),
+    (("vellam kayari", "vellam keri"), "Flood / House Inundation", "floodwater entering homes and roads"),
+    (("vellam pongi",), "Rising Water Level", "rapidly rising river/stream water level"),
+    (("ozhukku",), "Strong Water Current", "dangerous water current"),
+    (("chuzhi",), "Whirlpool / Water Hazard", "dangerous whirlpool"),
+    (("kallamazha",), "Torrential Downpour", "torrential rain downpour"),
+]
 
-    cur_haz = str(incident.get("hazard_type", "")).strip()
-    if has_landslide:
-        incident["hazard_type"] = "Landslide / Slope Failure"
-    elif has_maram and has_tadassam:
-        incident["hazard_type"] = "Fallen Tree & Road Blockage"
-    elif has_maram:
-        incident["hazard_type"] = "Fallen Tree"
-    elif has_vellam:
-        incident["hazard_type"] = "Flood / Waterlogging"
-    elif has_tadassam and (not cur_haz or cur_haz.lower() in ("unknown", "other", "weather alert", "general")):
+
+def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
+    """Normalize Kerala Manglish hazard vocabulary so colloquial terms map accurately."""
+    txt = (raw_report or "").lower()
+    matched_hazards = []
+    matched_phrases = []
+
+    for keywords, haz_label, eng_phrase in MANGLISH_HAZARD_GLOSSARY:
+        if any(k in txt for k in keywords):
+            if haz_label not in matched_hazards:
+                matched_hazards.append(haz_label)
+            if eng_phrase not in matched_phrases:
+                matched_phrases.append(eng_phrase)
+
+    has_tadassam = any(w in txt for w in ("tadassam", "thadassam", "thadasapettu", "gathagatham", "block"))
+    has_mazha = any(w in txt for w in ("mazha", "rain"))
+
+    if matched_hazards:
+        primary_haz = matched_hazards[0]
+        if has_tadassam and "Blockage" not in primary_haz and "Landslide" not in primary_haz:
+            primary_haz = f"{primary_haz} & Road Blockage"
+        incident["hazard_type"] = primary_haz
+    elif has_tadassam:
         incident["hazard_type"] = "Road Blockage"
-    elif has_mazha and (not cur_haz or cur_haz.lower() in ("unknown", "other", "general")):
+    elif has_mazha:
         incident["hazard_type"] = "Heavy Rainfall"
 
-    # Improve English summary if the 3B model left raw Manglish untranslated
+    if has_tadassam and "traffic obstruction" not in matched_phrases:
+        matched_phrases.append("traffic obstruction")
+    if has_mazha and not matched_phrases:
+        matched_phrases.append("continuous rainfall")
+
     eng_sum = str(incident.get("english_summary", "")).strip()
-    if not eng_sum or any(w in eng_sum.lower() for w in ("maram", "tadassam", "thadassam", "mazha", "vellam")):
-        parts = []
-        if has_maram:
-            parts.append("tree fallen across the road")
-        if has_landslide:
-            parts.append("landslide / soil slip risk")
-        if has_vellam:
-            parts.append("waterlogging / flooding reported")
-        if has_tadassam:
-            parts.append("traffic / road obstruction")
-        if has_mazha:
-            parts.append("continuous heavy rainfall")
-        if parts:
-            loc = incident.get("panchayat_or_location") or incident.get("district") or "reported location"
-            incident["english_summary"] = f"Citizen report from {loc}: " + ", ".join(parts).capitalize() + "."
+    raw_terms = ("urulpottal", "mannidichil", "kallu", "mannu", "kunnidichil", "cheril",
+                 "maram", "kadapuzhi", "kombu", "kodunkattu", "kattu", "kambi",
+                 "vellappokkam", "vellam", "ozhukku", "mungi", "kallamazha", "chuzhi",
+                 "karayidinju", "tadassam", "thadassam", "mazha")
+    if matched_phrases and (not eng_sum or any(t in eng_sum.lower() for t in raw_terms)):
+        loc = incident.get("panchayat_or_location") or incident.get("district") or "reported area"
+        incident["english_summary"] = f"Field report from {loc}: " + ", ".join(matched_phrases).capitalize() + "."
+
     return incident
 
 
 def _fix_malayalam_names(text: str) -> str:
-    """Fix common LLM phonetic misspellings of Kerala districts and towns in Malayalam."""
+    """Correct LLM phonetic misspellings of Kerala places and hybrid English-Malayalam words."""
     if not text:
         return text
+    fixes = {
+        "ഐദുക്കി": "ഇടുക്കി",
+        "ഇദുക്കി": "ഇടുക്കി",
+        "ഇടുക്കി ജില്ല": "ഇടുക്കി ജില്ല",
+        "മുനാർ": "മൂന്നാർ",
+        "മുന്നാർ": "മൂന്നാർ",
+        "വയനാഡ്": "വയനാട്",
+        "ആലപ്പുഴാ": "ആലപ്പുഴ",
+        "തൃശൂർ": "തൃശ്ശൂർ",
+        "ഭൂസ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
+        "ലാൻഡ്സ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
+    }
+    for bad, good in fixes.items():
+        text = text.replace(bad, good)
+    return text
     fixes = {
         "ഐദുക്കി": "ഇടുക്കി",
         "ഇദുക്കി": "ഇടുക്കി",
@@ -375,8 +417,8 @@ def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: 
                 haz = vd.get("visual_hazard_detected", "Unverified")
                 gen = "GENUINE_FIELD_PHOTO" if vd.get("is_genuine_field_photo", True) else "UNVERIFIED_OR_SCREENSHOT"
                 summ = vd.get("visual_evidence_summary", "")
-                return f"VISUAL_VERIFICATION [{gen} | Severity: {sev} | Model: {v_model}]: {haz} — {summ}"
-            return f"VISUAL_VERIFICATION [{v_model}]: {raw_v[:220]}"
+                return f"VISUAL_VERIFICATION [{gen} | Severity: {sev}]: {haz} — {summ}"
+            return f"VISUAL_VERIFICATION: {raw_v[:220]}"
         except Exception as ve:
             last_err = ve
             continue
@@ -638,7 +680,7 @@ Output ONLY raw JSON:
             f"2. Telemetry & Crowd Check: {weather.splitlines()[-1] if weather else 'Check IMD feed'} | {corroboration.splitlines()[1] if len(corroboration.splitlines()) > 1 else '1 report'}.\n"
             f"3. SOP Reference: {sop_ref}"
         )
-        malayalam_alert = fallback_ml
+        malayalam_alert = _fix_malayalam_names(fallback_ml)
 
     return {
         "credibility_verdict": credibility_verdict,
