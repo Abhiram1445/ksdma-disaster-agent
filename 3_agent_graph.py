@@ -214,6 +214,30 @@ class DisasterAgentState(TypedDict):
     dispatch_status: str
 
 
+def _resolve_active_vision_model(client: Groq) -> list[str]:
+    """Return ordered list of vision-capable Groq models enabled on this API key."""
+    candidates = [
+        "qwen/qwen3.8-27b",
+        "meta-llama/llama-4-maverick-17b-128e-instruct",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+        "llama-3.2-90b-vision-preview",
+        "llama-3.2-11b-vision-preview",
+    ]
+    try:
+        available = [m.id for m in client.models.list().data]
+        avail_set = set(available)
+        ordered = [m for m in candidates if m in avail_set]
+        for m_id in sorted(available):
+            low = m_id.lower()
+            if any(k in low for k in ("vision", "vl", "qwen3.8", "maverick", "scout")) and m_id not in ordered:
+                ordered.append(m_id)
+        if ordered:
+            return ordered
+    except Exception:
+        pass
+    return candidates
+
+
 def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: str) -> str:
     """Analyze citizen-uploaded field image via Groq Vision in ~1s (0s if no image)."""
     if not image_base64 or not image_base64.startswith("data:image"):
@@ -221,38 +245,45 @@ def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: 
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if not groq_key:
         return "IMAGE_ATTACHED (Vision API key unavailable)"
-    try:
-        client = Groq(api_key=groq_key)
-        vision_prompt = (
-            f"You are a KSDMA field damage visual verification AI. Citizen report says: '{raw_report}' (suspected hazard: {hazard_hint}). "
-            "Inspect this image and respond ONLY with valid JSON: "
-            '{"visual_hazard_detected": "...", "estimated_severity": "LOW|MODERATE|HIGH|CRITICAL|NONE", '
-            '"is_genuine_field_photo": true, "visual_evidence_summary": "1 concise sentence describing water level, landslide/crack, blockage, or lack of hazard"}.'
-        )
-        comp = client.chat.completions.create(
-            model="meta-llama/llama-4-scout-17b-16e-instruct",
-            messages=[{
-                "role": "user",
-                "content": [
-                    {"type": "text", "text": vision_prompt},
-                    {"type": "image_url", "image_url": {"url": image_base64}},
-                ],
-            }],
-            temperature=0.0,
-            max_tokens=220,
-        )
-        raw_v = comp.choices[0].message.content or ""
-        m = re.search(r"\{.*\}", raw_v, re.DOTALL)
-        if m:
-            vd = json.loads(m.group(0))
-            sev = str(vd.get("estimated_severity", "MODERATE")).upper()
-            haz = vd.get("visual_hazard_detected", "Unverified")
-            gen = "GENUINE_FIELD_PHOTO" if vd.get("is_genuine_field_photo", True) else "UNVERIFIED_OR_SCREENSHOT"
-            summ = vd.get("visual_evidence_summary", "")
-            return f"VISUAL_VERIFICATION [{gen} | Severity: {sev}]: {haz} — {summ}"
-        return f"VISUAL_VERIFICATION: {raw_v[:220]}"
-    except Exception as ve:
-        return f"VISUAL_VERIFICATION_ERROR: {str(ve)}"
+
+    client = Groq(api_key=groq_key)
+    vision_prompt = (
+        f"You are a KSDMA field damage visual verification AI. Citizen report says: '{raw_report}' (suspected hazard: {hazard_hint}). "
+        "Inspect this image and respond ONLY with valid JSON: "
+        '{"visual_hazard_detected": "...", "estimated_severity": "LOW|MODERATE|HIGH|CRITICAL|NONE", '
+        '"is_genuine_field_photo": true, "visual_evidence_summary": "1 concise sentence describing water level, landslide/crack, blockage, or lack of hazard"}.'
+    )
+
+    last_err = None
+    for v_model in _resolve_active_vision_model(client):
+        try:
+            comp = client.chat.completions.create(
+                model=v_model,
+                messages=[{
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": vision_prompt},
+                        {"type": "image_url", "image_url": {"url": image_base64}},
+                    ],
+                }],
+                temperature=0.0,
+                max_tokens=260,
+            )
+            raw_v = re.sub(r"<think>.*?</think>", "", comp.choices[0].message.content or "", flags=re.DOTALL).strip()
+            m = re.search(r"\{.*\}", raw_v, re.DOTALL)
+            if m:
+                vd = json.loads(m.group(0))
+                sev = str(vd.get("estimated_severity", "MODERATE")).upper()
+                haz = vd.get("visual_hazard_detected", "Unverified")
+                gen = "GENUINE_FIELD_PHOTO" if vd.get("is_genuine_field_photo", True) else "UNVERIFIED_OR_SCREENSHOT"
+                summ = vd.get("visual_evidence_summary", "")
+                return f"VISUAL_VERIFICATION [{gen} | Severity: {sev} | Model: {v_model}]: {haz} — {summ}"
+            return f"VISUAL_VERIFICATION [{v_model}]: {raw_v[:220]}"
+        except Exception as ve:
+            last_err = ve
+            continue
+
+    return f"IMAGE_ATTACHED_MANUAL_REVIEW (No vision model enabled on current Groq tier: {str(last_err)[:120]})"
 
 
 async def call_mcp_tool(tool_name: str, arguments: dict) -> str:
