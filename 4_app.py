@@ -1,11 +1,11 @@
 import os
-import time as _time
+import time
 import secrets
 import sqlite3
 import importlib.util
 from contextlib import asynccontextmanager
 from typing import Literal, Any
-import requests as _req
+import requests
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
@@ -24,12 +24,7 @@ GEOCODER_DB_PATH = os.environ.get("GEOCODER_DB_PATH", os.path.join(BASE_DIR, "ke
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
-    if modal_url:
-        print(f"🚀 [Startup] Using remote Modal Qwen2.5-3B endpoint: {modal_url}", flush=True)
-    else:
-        print("🔄 [Startup] Pre-loading local 4-bit Qwen2.5-3B + QLoRA/DPO adapter...", flush=True)
-        agent_graph.load_local_qwen_adapter()
-    print("✅ [Startup] KSDMA Emergency Response API ready!", flush=True)
+    print(f"🚀 [Startup] KSDMA API ready (Parser: {modal_url})", flush=True)
     yield
 
 
@@ -43,7 +38,7 @@ app = FastAPI(
 class CoordinateRequest(BaseModel):
     thread_id: str = Field(..., example="INC-WAYANAD-001")
     raw_report: str = Field(..., example="Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri")
-    image_base64: str = Field(default="", description="Optional compressed JPEG data URL")
+    image_base64: str = Field(default="")
 
 
 class ApproveRequest(BaseModel):
@@ -75,7 +70,7 @@ def _requires_relief_camps(hazard_str: str, severity_str: str = "") -> bool:
 
 @app.get("/tactical-map-data")
 async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
-    now = _time.time()
+    now = time.time()
     if now - _RAIN_CACHE["ts"] > 900 or not _RAIN_CACHE["points"]:
         dists = [
             ("Thiruvananthapuram", 8.5241, 76.9366), ("Kollam", 8.8932, 76.6141),
@@ -89,7 +84,7 @@ async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
         try:
             lats = ",".join(str(d[1]) for d in dists)
             lons = ",".join(str(d[2]) for d in dists)
-            r = _req.get(
+            r = requests.get(
                 f"https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}&current=precipitation,rain&hourly=precipitation&past_days=1&forecast_days=1&timezone=Asia%2FKolkata",
                 timeout=5,
             ).json()
@@ -144,16 +139,6 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
         "thread_id": req.thread_id,
         "raw_report": req.raw_report,
         "image_base64": req.image_base64 or "",
-        "image_analysis": "",
-        "parsed_incident": {},
-        "weather_data": "",
-        "corroboration_data": "",
-        "credibility_verdict": "",
-        "retrieved_sops": [],
-        "is_grounded": False,
-        "action_plan": "",
-        "malayalam_alert": "",
-        "dispatch_status": "IN_PROGRESS",
     }
 
     try:
@@ -161,17 +146,17 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
         snapshot = await agent_graph.disaster_graph.aget_state(config)
 
         if snapshot.next:
-            _p_inc = result.get("parsed_incident") or {}
-            if _p_inc.get("lat") and _p_inc.get("lon"):
+            p_inc = result.get("parsed_incident") or {}
+            if p_inc.get("lat") and p_inc.get("lon"):
                 pin_obj = {
                     "thread_id": req.thread_id,
-                    "place": _p_inc.get("panchayat_or_location") or "Incident",
-                    "district": _p_inc.get("district") or "Kerala",
-                    "hazard": _p_inc.get("hazard_type") or "Alert",
-                    "urgency": _p_inc.get("urgency") or "MODERATE",
+                    "place": p_inc.get("panchayat_or_location") or "Incident",
+                    "district": p_inc.get("district") or "Kerala",
+                    "hazard": p_inc.get("hazard_type") or "Alert",
+                    "urgency": p_inc.get("urgency") or "MODERATE",
                     "status": "PENDING",
-                    "lat": _p_inc["lat"],
-                    "lon": _p_inc["lon"],
+                    "lat": p_inc["lat"],
+                    "lon": p_inc["lon"],
                 }
                 _INCIDENT_PINS[:] = [p for p in _INCIDENT_PINS if p.get("thread_id") != req.thread_id]
                 _INCIDENT_PINS.append(pin_obj)
@@ -180,7 +165,7 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
                 "thread_id": req.thread_id,
                 "status": "PENDING_DISTRICT_COLLECTOR_SIGN_OFF",
                 "credibility_verdict": result.get("credibility_verdict"),
-                "parsed_incident": result.get("parsed_incident"),
+                "parsed_incident": p_inc,
                 "live_weather": result.get("weather_data"),
                 "corroboration_data": result.get("corroboration_data"),
                 "image_analysis": result.get("image_analysis"),
@@ -199,13 +184,8 @@ async def approve_dispatch(
     x_collector_pin: str = Header(default="", alias="X-Collector-Pin"),
 ) -> dict[str, Any]:
     expected_pin = os.environ.get("COLLECTOR_PIN", "").strip()
-    if expected_pin:
-        is_valid = secrets.compare_digest(
-            x_collector_pin.strip().encode("utf-8"),
-            expected_pin.encode("utf-8"),
-        )
-        if not is_valid:
-            raise HTTPException(status_code=401, detail="Unauthorized: Invalid District Collector PIN.")
+    if expected_pin and not secrets.compare_digest(x_collector_pin.strip().encode("utf-8"), expected_pin.encode("utf-8")):
+        raise HTTPException(status_code=401, detail="Unauthorized: Invalid District Collector PIN.")
 
     config = {"configurable": {"thread_id": req.thread_id}}
     snapshot = await agent_graph.disaster_graph.aget_state(config)
@@ -214,29 +194,31 @@ async def approve_dispatch(
 
     try:
         final_state = await agent_graph.disaster_graph.ainvoke(Command(resume=req.approve), config=config)
-        for _pin in _INCIDENT_PINS:
-            if _pin.get("thread_id") == req.thread_id:
+        confirmed_haz = final_state.get("confirmed_hazard") or ""
+        for pin in _INCIDENT_PINS:
+            if pin.get("thread_id") == req.thread_id:
                 is_yes = req.approve.strip().lower() == "yes"
-                _pin["status"] = "APPROVED" if is_yes else "REJECTED"
+                pin["status"] = "APPROVED" if is_yes else "REJECTED"
+                if confirmed_haz:
+                    pin["hazard"] = confirmed_haz
                 camps_for_thread = []
-                if is_yes and _pin.get("lat") and _pin.get("lon"):
-                    _top3 = _mcp.get_nearest_relief_camps(float(_pin["lat"]), float(_pin["lon"]), limit=3)
-                    _APPROVED_RELIEF_CAMPS[:] = [c for c in _APPROVED_RELIEF_CAMPS if c.get("thread_id") != req.thread_id]
-                    for _rank, _c in enumerate(_top3, 1):
+                _APPROVED_RELIEF_CAMPS[:] = [c for c in _APPROVED_RELIEF_CAMPS if c.get("thread_id") != req.thread_id]
+                if is_yes and pin.get("lat") and pin.get("lon") and _requires_relief_camps(pin.get("hazard", ""), pin.get("urgency", "")):
+                    for rank, c in enumerate(_mcp.get_nearest_relief_camps(float(pin["lat"]), float(pin["lon"]), limit=3), 1):
                         camp_entry = {
                             "thread_id": req.thread_id,
-                            "incident_place": _pin.get("place", ""),
-                            "rank": _rank,
-                            **_c,
+                            "incident_place": pin.get("place", ""),
+                            "rank": rank,
+                            **c,
                         }
                         camps_for_thread.append(camp_entry)
                         _APPROVED_RELIEF_CAMPS.append(camp_entry)
-                _mcp.save_tactical_state(req.thread_id, _pin, camps_for_thread)
+                _mcp.save_tactical_state(req.thread_id, pin, camps_for_thread)
         return {
             "thread_id": req.thread_id,
             "collector_decision": req.approve,
             "dispatch_status": final_state.get("dispatch_status"),
-            "confirmed_hazard": final_state.get("confirmed_hazard", ""),
+            "confirmed_hazard": confirmed_haz,
             "parsed_incident": final_state.get("parsed_incident"),
             "malayalam_alert_sent": final_state.get("malayalam_alert") if req.approve == "yes" else None,
         }
@@ -343,7 +325,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Sticky Top Alert Banner */
     .alert-toast {
       display: none;
       position: sticky;
@@ -407,7 +388,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       cursor: pointer;
     }
 
-    /* Sticky Topbar */
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -422,9 +402,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       z-index: 50;
       transition: top 0.2s ease;
     }
-    body.has-toast .topbar {
-      top: 47px;
-    }
+    body.has-toast .topbar { top: 47px; }
 
     .brand {
       display: flex;
@@ -433,7 +411,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     .brand-mark {
-      width: auto;
       min-width: 46px;
       height: 34px;
       padding: 0 9px;
@@ -872,7 +849,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .badge-red { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
     .badge-green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
 
-    /* Telemetry Metric Cards with Semantic Left Accents */
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1107,7 +1083,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       opacity: 0.7;
     }
 
-    /* Tactical Map & Floating Legend */
     .map-shell {
       position: relative;
       border-radius: 8px;
@@ -1417,9 +1392,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('ksdma_theme', theme);
       const btn = document.getElementById('themeToggleBtn');
-      if (btn) {
-        btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
-      }
+      if (btn) btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
     }
 
     function toggleTheme() {
@@ -1452,9 +1425,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
     function renderFormattedActionPlan(rawText) {
       let text = (rawText || '—').trim();
-      // Remove leading preamble like "District Collector, Idukki:" before numbered steps
       text = text.replace(/^District Collector[^:\n]*:\s*/i, '');
-      // Split by newlines, bullet symbols, or inline numbered markers like "1) ", "2) ", "1. "
       const lines = text
         .split(/\n+|(?=\s*[•\-\*]\s+)|(?=\s*\b\d+[\)\.]\s+)/)
         .map(l => l.replace(/^[•\-\*]+\s*/, '').replace(/^\d+[\)\.]\s*/, '').trim())
@@ -1670,16 +1641,16 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         if (!res.ok) throw new Error(data.detail || 'Request failed');
 
         const parsed = data.parsed_incident || {};
-        const weather = data.live_weather || data.weather_data || '';
+        const weather = data.live_weather || '';
         const crowd = data.corroboration_data || '';
 
         document.getElementById('emptyState').style.display = 'none';
         document.getElementById('briefingContent').style.display = 'block';
 
-        const placeLabel = parsed.panchayat_or_location || parsed.panchayat || 'Local';
+        const placeLabel = parsed.panchayat_or_location || 'Local';
         const distLabel = parsed.district || 'Kerala';
         const hazLabel = parsed.hazard_type || 'Weather Alert';
-        const sev = (parsed.urgency || parsed.severity || 'MODERATE').toUpperCase();
+        const sev = (parsed.urgency || 'MODERATE').toUpperCase();
 
         document.getElementById('locHeading').textContent = `${placeLabel}, ${distLabel}`;
         document.getElementById('hazardSub').textContent = `Detected Hazard: ${hazLabel}`;
@@ -1709,8 +1680,8 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         } else {
           visCard.classList.remove('show');
         }
-        document.getElementById('actionPlanText').innerHTML = renderFormattedActionPlan(data.ksdma_action_plan || data.action_plan);
-        document.getElementById('malayalamText').textContent = data.malayalam_alert_draft || data.malayalam_alert || '—';
+        document.getElementById('actionPlanText').innerHTML = renderFormattedActionPlan(data.ksdma_action_plan);
+        document.getElementById('malayalamText').textContent = data.malayalam_alert_draft || '—';
         document.getElementById('telemetryLog').textContent = `${weather}\n\n${crowd}`;
 
         if (parsed.lat && parsed.lon) {
@@ -1783,7 +1754,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         banner.style.background = 'var(--green-bg)';
         banner.style.color = 'var(--green-text)';
         banner.style.borderColor = 'var(--green-border)';
-        banner.textContent = data.dispatch_status || data.dispatch_receipt || data.status || 'Broadcast Confirmed';
+        banner.textContent = data.dispatch_status || data.status || 'Broadcast Confirmed';
         document.getElementById('collectorBadge').classList.remove('has-items');
         dismissToast();
         loadDispatches();
@@ -1802,9 +1773,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       try {
         const res = await fetch('/dispatches');
         const payload = await res.json();
-        const rows = Array.isArray(payload)
-          ? payload
-          : (payload.dispatches || payload.records || payload.items || []);
+        const rows = Array.isArray(payload) ? payload : (payload.dispatches || []);
         const tbody = document.getElementById('ledgerBody');
         document.getElementById('ledgerCount').textContent = `${rows.length} Record${rows.length === 1 ? '' : 's'}`;
 
@@ -1822,7 +1791,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         }
 
         tbody.innerHTML = rows.map(r => {
-          const sev = (r.alert_level || r.severity || '').toUpperCase();
+          const sev = (r.alert_level || '').toUpperCase();
           const sevClass = sev.includes('RED') || sev.includes('HIGH') || sev.includes('CRITICAL') ? 'badge-red' : 'badge-amber';
           const ok = (r.status || '').includes('SENT') || (r.status || '').includes('CONFIRMED');
           return `
@@ -1830,7 +1799,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
               <td class="mono">${r.dispatch_id}</td>
               <td><strong>${r.district}</strong> <span style="color:var(--text-muted);">(${r.panchayat})</span></td>
               <td><span class="badge ${sevClass}">${sev}</span></td>
-              <td class="mal-cell">${r.malayalam_msg || r.malayalam_alert || ''}</td>
+              <td class="mal-cell">${r.malayalam_msg || ''}</td>
               <td><span class="badge ${ok ? 'badge-green' : ''}">${r.status}</span></td>
             </tr>
           `;
@@ -1844,6 +1813,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>"""
+
 
 @app.get("/", response_class=HTMLResponse)
 async def collector_dashboard():
