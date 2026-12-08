@@ -6,6 +6,8 @@ import shutil
 import sqlite3
 import uuid
 import re
+import base64
+import time
 from datetime import datetime, timezone, timedelta
 import requests
 from mcp.server.mcpserver import MCPServer
@@ -31,6 +33,50 @@ _embed_model = None
 _bm25_index = None
 _bm25_docs = None
 _reranker = None
+_WEATHER_CACHE = {}
+
+TABLES_DDL = (
+    """CREATE TABLE IF NOT EXISTS emergency_dispatches (
+        dispatch_id TEXT PRIMARY KEY,
+        timestamp_utc TEXT NOT NULL,
+        district TEXT NOT NULL,
+        panchayat TEXT NOT NULL,
+        alert_level TEXT NOT NULL,
+        malayalam_msg TEXT NOT NULL,
+        status TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS incoming_reports (
+        report_id TEXT PRIMARY KEY,
+        timestamp_utc TEXT NOT NULL,
+        district TEXT NOT NULL,
+        panchayat TEXT NOT NULL,
+        hazard_type TEXT NOT NULL,
+        raw_report TEXT NOT NULL
+    )""",
+    """CREATE TABLE IF NOT EXISTS tactical_map_state (
+        thread_id TEXT PRIMARY KEY,
+        updated_utc TEXT NOT NULL,
+        pin_json TEXT NOT NULL,
+        camps_json TEXT NOT NULL
+    )""",
+)
+
+KERALA_DISTRICTS = {
+    "thiruvananthapuram": (8.5241, 76.9366),
+    "kollam": (8.8932, 76.6141),
+    "pathanamthitta": (9.2648, 76.7870),
+    "alappuzha": (9.4981, 76.3388),
+    "kottayam": (9.5916, 76.5222),
+    "idukki": (9.8494, 76.9710),
+    "ernakulam": (9.9816, 76.2999),
+    "thrissur": (10.5276, 76.2144),
+    "palakkad": (10.7867, 76.6548),
+    "malappuram": (11.0510, 76.0711),
+    "kozhikode": (11.2588, 75.7804),
+    "wayanad": (11.6854, 76.1320),
+    "kannur": (11.8745, 75.3704),
+    "kasaragod": (12.4996, 74.9869),
+}
 
 
 def _get_pg_conn():
@@ -42,36 +88,8 @@ def _get_pg_conn():
 
 def _init_sqlite_db():
     conn = sqlite3.connect(DB_PATH, timeout=10)
-    cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS emergency_dispatches (
-            dispatch_id TEXT PRIMARY KEY,
-            timestamp_utc TEXT NOT NULL,
-            district TEXT NOT NULL,
-            panchayat TEXT NOT NULL,
-            alert_level TEXT NOT NULL,
-            malayalam_msg TEXT NOT NULL,
-            status TEXT NOT NULL
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS incoming_reports (
-            report_id TEXT PRIMARY KEY,
-            timestamp_utc TEXT NOT NULL,
-            district TEXT NOT NULL,
-            panchayat TEXT NOT NULL,
-            hazard_type TEXT NOT NULL,
-            raw_report TEXT NOT NULL
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS tactical_map_state (
-            thread_id TEXT PRIMARY KEY,
-            updated_utc TEXT NOT NULL,
-            pin_json TEXT NOT NULL,
-            camps_json TEXT NOT NULL
-        )
-    """)
+    for ddl in TABLES_DDL:
+        conn.execute(ddl)
     conn.commit()
     conn.close()
 
@@ -82,35 +100,8 @@ def _init_db():
         try:
             with _get_pg_conn() as conn:
                 with conn.cursor() as cur:
-                    cur.execute("""
-                        CREATE TABLE IF NOT EXISTS emergency_dispatches (
-                            dispatch_id TEXT PRIMARY KEY,
-                            timestamp_utc TEXT NOT NULL,
-                            district TEXT NOT NULL,
-                            panchayat TEXT NOT NULL,
-                            alert_level TEXT NOT NULL,
-                            malayalam_msg TEXT NOT NULL,
-                            status TEXT NOT NULL
-                        )
-                    """)
-                    cur.execute("""
-                        CREATE TABLE IF NOT EXISTS incoming_reports (
-                            report_id TEXT PRIMARY KEY,
-                            timestamp_utc TEXT NOT NULL,
-                            district TEXT NOT NULL,
-                            panchayat TEXT NOT NULL,
-                            hazard_type TEXT NOT NULL,
-                            raw_report TEXT NOT NULL
-                        )
-                    """)
-                    cur.execute("""
-                        CREATE TABLE IF NOT EXISTS tactical_map_state (
-                            thread_id TEXT PRIMARY KEY,
-                            updated_utc TEXT NOT NULL,
-                            pin_json TEXT NOT NULL,
-                            camps_json TEXT NOT NULL
-                        )
-                    """)
+                    for ddl in TABLES_DDL:
+                        cur.execute(ddl)
                 conn.commit()
             return
         except Exception as e:
@@ -142,8 +133,8 @@ def save_tactical_state(thread_id: str, pin_data: dict, camps_list: list[dict]):
             return
         except Exception as e:
             print(f"⚠️ Supabase save_tactical_state fallback ({e})", flush=True)
+            _init_sqlite_db()
 
-    _init_sqlite_db()
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.execute(
         """
@@ -175,10 +166,9 @@ def load_tactical_state(limit: int = 25) -> tuple[list[dict], list[dict]]:
                     rows = cur.fetchall()
             loaded_pg = True
         except Exception:
-            loaded_pg = False
+            _init_sqlite_db()
 
     if not loaded_pg:
-        _init_sqlite_db()
         conn = sqlite3.connect(DB_PATH, timeout=10)
         rows = conn.execute(
             "SELECT pin_json, camps_json FROM tactical_map_state ORDER BY updated_utc DESC LIMIT ?",
@@ -243,13 +233,12 @@ def _get_bm25_engine():
             return _bm25_index, _bm25_docs
         with open(BM25_PATH, "r", encoding="utf-8") as f:
             _bm25_docs = json.load(f)
-        tokenized_corpus = [_tokenize(doc["text"]) for doc in _bm25_docs]
-        _bm25_index = BM25Okapi(tokenized_corpus or [["ksdma"]])
+        _bm25_index = BM25Okapi([_tokenize(doc["text"]) for doc in _bm25_docs] or [["ksdma"]])
     return _bm25_index, _bm25_docs
 
 
 def _get_retrieval_engines():
-    global _qdrant_client, _embed_model, _bm25_index, _bm25_docs, _reranker
+    global _qdrant_client, _embed_model, _reranker
     from qdrant_client import QdrantClient
     from fastembed import TextEmbedding
     from flashrank import Ranker
@@ -281,7 +270,6 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def get_nearest_relief_camps(lat: float, lon: float, limit: int = 3) -> list[dict]:
-    """Query official_relief_camps in ksdma_official_relief_camps_with_pincode.db and return top N nearest camps."""
     if not os.path.exists(RELIEF_CAMPS_DB_PATH):
         return []
     try:
@@ -305,7 +293,6 @@ def get_nearest_relief_camps(lat: float, lon: float, limit: int = 3) -> list[dic
         for r in rows:
             try:
                 clat, clon = float(r[4]), float(r[5])
-                dkm = _haversine_km(lat, lon, clat, clon)
                 scored.append({
                     "name": str(r[0] or "").strip(),
                     "district": str(r[1] or "").strip(),
@@ -316,7 +303,7 @@ def get_nearest_relief_camps(lat: float, lon: float, limit: int = 3) -> list[dic
                     "pincode": str(r[6] or "").strip(),
                     "camp_type": str(r[7] or "").strip(),
                     "capacity": int(r[8]) if r[8] is not None else None,
-                    "distance_km": dkm,
+                    "distance_km": _haversine_km(lat, lon, clat, clon),
                 })
             except Exception:
                 continue
@@ -327,33 +314,13 @@ def get_nearest_relief_camps(lat: float, lon: float, limit: int = 3) -> list[dic
         return []
 
 
-KERALA_DISTRICTS = {
-    "thiruvananthapuram": (8.5241, 76.9366),
-    "kollam": (8.8932, 76.6141),
-    "pathanamthitta": (9.2648, 76.7870),
-    "alappuzha": (9.4981, 76.3388),
-    "kottayam": (9.5916, 76.5222),
-    "idukki": (9.8494, 76.9710),
-    "ernakulam": (9.9816, 76.2999),
-    "thrissur": (10.5276, 76.2144),
-    "palakkad": (10.7867, 76.6548),
-    "malappuram": (11.0510, 76.0711),
-    "kozhikode": (11.2588, 75.7804),
-    "wayanad": (11.6854, 76.1320),
-    "kannur": (11.8745, 75.3704),
-    "kasaragod": (12.4996, 74.9869),
-}
-
-
 @mcp.tool()
 def search_ksdma_protocols(query: str) -> str:
-    # Fast, low-RAM (<5MB) BM25 mode on 512MB Render free tier; full Qdrant+CrossEncoder when LOW_MEMORY_MODE=0
     if os.environ.get("LOW_MEMORY_MODE", "1").strip() == "1":
         bm25, bm25_docs = _get_bm25_engine()
         if not bm25_docs:
             return "[KSDMA Orange Book | Page 38]\nDistrict Collector and DEOC shall activate relief camps, verify hazard via Village Officer, and issue timely public warnings."
-        tokenized_q = _tokenize(query)
-        scores = bm25.get_scores(tokenized_q)
+        scores = bm25.get_scores(_tokenize(query))
         top_idx = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:3]
         hits = [(i, bm25_docs[i]) for i in top_idx if scores[i] > 0]
         if not hits:
@@ -368,8 +335,7 @@ def search_ksdma_protocols(query: str) -> str:
     query_vec = list(embed_model.embed([query]))[0].tolist()
     dense_hits = qdrant.query_points(collection_name=COLLECTION_NAME, query=query_vec, limit=10).points
 
-    tokenized_q = _tokenize(query)
-    bm25_scores = bm25.get_scores(tokenized_q)
+    bm25_scores = bm25.get_scores(_tokenize(query))
     top_bm25_indices = sorted(range(len(bm25_scores)), key=lambda i: bm25_scores[i], reverse=True)[:10]
 
     rrf_k = 60
@@ -407,9 +373,6 @@ def search_ksdma_protocols(query: str) -> str:
     )
 
 
-_WEATHER_CACHE = {}
-
-
 def _infer_nearest_district(lat: float, lon: float) -> str:
     best_dist = min(
         KERALA_DISTRICTS.items(),
@@ -419,7 +382,6 @@ def _infer_nearest_district(lat: float, lon: float) -> str:
 
 
 def _attach_kerala_pincode(cur, result: dict) -> dict:
-    """Attach exact or nearest Post Office 6-digit PIN code and district from kerala_geocoder.db."""
     lat, lon = float(result["lat"]), float(result["lon"])
     cur_dist = (result.get("district") or "").strip()
     if not cur_dist or cur_dist.lower() in {"unknown", "kerala", "none", "null"}:
@@ -469,7 +431,6 @@ def _attach_kerala_pincode(cur, result: dict) -> dict:
 
 
 def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
-    """Resolve messy Manglish landmarks, panchayats, post offices, or PINs into exact (lat, lon) + PIN."""
     try:
         from rapidfuzz import process as _rf_proc, fuzz as _rf_fuzz
     except ImportError:
@@ -485,11 +446,8 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
         r"townil|town|marketil|market|angadiyil|angadi|bhagathu|bhagath|"
         r"panchayath|panchayat|village|ward|colony|nagar|near|beside|opposite|behind|palam|bridge|area|locality)\b"
     )
-    cleaned = re.sub(noise, " ", raw, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
-
+    cleaned = re.sub(r"\s+", " ", re.sub(noise, " ", raw, flags=re.IGNORECASE)).strip()
     de_inflected = re.sub(r"(?:yil|il|ile|kk|inu)$", "", cleaned, flags=re.IGNORECASE).strip()
-
     core_name = re.sub(r"\b(post\s*office|p\.?o\.?|s\.?o\.?|b\.?o\.?)\b", " ", de_inflected or cleaned, flags=re.IGNORECASE)
     core_name = re.sub(r"\s+", " ", core_name).strip()
 
@@ -522,21 +480,23 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
             re.sub(r"(?:yil|il|ile|kk|inu)$", "", w, flags=re.IGNORECASE).strip()
             for w in re.findall(r"[A-Za-z]{4,}", core_name or cleaned)
         ]
-        raw_cands = [cleaned, de_inflected, core_name] + token_list
-        candidates = [c for c in dict.fromkeys(raw_cands) if len(c) >= 3]
+        candidates = [c for c in dict.fromkeys([cleaned, de_inflected, core_name] + token_list) if len(c) >= 3]
 
+        scopes = ([dist_clean.lower(), ""] if dist_clean else [""])
         for cand in candidates:
             c_low = cand.lower()
-            if dist_clean:
+            for scope_dist in scopes:
+                where_dist = "LOWER(district) LIKE ? AND " if scope_dist else ""
+                params = ([f"%{scope_dist}%"] if scope_dist else []) + [c_low, c_low, f"{c_low}%", c_low, c_low]
                 row = cur.execute(
-                    """SELECT name, district, category, lat, lon, pincode FROM places
-                       WHERE LOWER(district) LIKE ? AND (LOWER(name) = ? OR LOWER(name_clean) = ? OR LOWER(name_clean) LIKE ?)
-                       ORDER BY
-                         CASE WHEN LOWER(name_clean) = ? OR LOWER(name) = ? THEN 0 ELSE 1 END ASC,
-                         CASE WHEN TRIM(COALESCE(pincode, '')) != '' AND TRIM(COALESCE(district, '')) != '' THEN 0 ELSE 1 END ASC,
-                         priority ASC, LENGTH(name) ASC
-                       LIMIT 1""",
-                    (f"%{dist_clean.lower()}%", c_low, c_low, f"{c_low}%", c_low, c_low),
+                    f"""SELECT name, district, category, lat, lon, pincode FROM places
+                        WHERE {where_dist}(LOWER(name) = ? OR LOWER(name_clean) = ? OR LOWER(name_clean) LIKE ?)
+                        ORDER BY
+                          CASE WHEN LOWER(name_clean) = ? OR LOWER(name) = ? THEN 0 ELSE 1 END ASC,
+                          CASE WHEN TRIM(COALESCE(pincode, '')) != '' AND TRIM(COALESCE(district, '')) != '' THEN 0 ELSE 1 END ASC,
+                          priority ASC, LENGTH(name) ASC
+                        LIMIT 1""",
+                    params,
                 ).fetchone()
                 if row:
                     res = _attach_kerala_pincode(cur, {
@@ -550,29 +510,6 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
                     })
                     conn.close()
                     return res
-
-            row = cur.execute(
-                """SELECT name, district, category, lat, lon, pincode FROM places
-                   WHERE LOWER(name) = ? OR LOWER(name_clean) = ? OR LOWER(name_clean) LIKE ?
-                   ORDER BY
-                     CASE WHEN LOWER(name_clean) = ? OR LOWER(name) = ? THEN 0 ELSE 1 END ASC,
-                     CASE WHEN TRIM(COALESCE(pincode, '')) != '' AND TRIM(COALESCE(district, '')) != '' THEN 0 ELSE 1 END ASC,
-                     priority ASC, LENGTH(name) ASC
-                   LIMIT 1""",
-                (c_low, c_low, f"{c_low}%", c_low, c_low),
-            ).fetchone()
-            if row:
-                res = _attach_kerala_pincode(cur, {
-                    "source": "LOCAL_GAZETTEER_EXACT",
-                    "matched_name": row[0],
-                    "district": row[1] or dist_clean,
-                    "category": row[2],
-                    "lat": float(row[3]),
-                    "lon": float(row[4]),
-                    "pincode": row[5] or "",
-                })
-                conn.close()
-                return res
 
         if candidates and _rf_proc is not None:
             if dist_clean:
@@ -642,18 +579,16 @@ def resolve_kerala_location(landmark: str = "", district: str = "") -> dict:
 
 
 def _fetch_weather_with_fallback(lat: float, lon: float, month: int) -> tuple[float, float, float, float, str, str]:
-    """Fetch precipitation & soil moisture with 10-min cache and 429-resilient fallback mirrors."""
-    import time as _t
     cache_key = (round(lat, 2), round(lon, 2))
     cached = _WEATHER_CACHE.get(cache_key)
-    if cached and (_t.time() - cached["ts"] < 600):
+    if cached and (time.time() - cached["ts"] < 600):
         return cached["val"]
 
     headers = {"User-Agent": "KSDMA-Emergency-Ops/2.2"}
-    endpoints = [
+    endpoints = (
         f"https://api.open-meteo.com/v1/forecast?latitude={lat:.4f}&longitude={lon:.4f}&current=precipitation,rain,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&past_days=1&forecast_days=1&timezone=Asia%2FKolkata",
         f"https://historical-forecast-api.open-meteo.com/v1/forecast?latitude={lat:.4f}&longitude={lon:.4f}&current=precipitation,rain,soil_moisture_0_to_7cm,soil_moisture_7_to_28cm&hourly=precipitation&past_days=1&forecast_days=1&timezone=Asia%2FKolkata",
-    ]
+    )
 
     for url in endpoints:
         try:
@@ -661,20 +596,17 @@ def _fetch_weather_with_fallback(lat: float, lon: float, month: int) -> tuple[fl
             if resp.status_code == 200:
                 data = resp.json()
                 current = data.get("current", {})
-                hourly_precip = data.get("hourly", {}).get("precipitation", [])
-                valid_hourly = [p for p in hourly_precip if p is not None]
+                valid_hourly = [p for p in data.get("hourly", {}).get("precipitation", []) if p is not None]
                 rain_24h = round(sum(valid_hourly[-24:]), 2) if valid_hourly else 0.0
                 precip_now = round(float(current.get("precipitation") or 0.0), 2)
                 sm_top = round(float(current.get("soil_moisture_0_to_7cm") or 0.0), 3)
                 sm_deep = round(float(current.get("soil_moisture_7_to_28cm") or 0.0), 3)
-                obs_time = current.get("time", "N/A")
-                val = (precip_now, rain_24h, sm_top, sm_deep, obs_time, "Open-Meteo Live")
-                _WEATHER_CACHE[cache_key] = {"ts": _t.time(), "val": val}
+                val = (precip_now, rain_24h, sm_top, sm_deep, current.get("time", "N/A"), "Open-Meteo Live")
+                _WEATHER_CACHE[cache_key] = {"ts": time.time(), "val": val}
                 return val
         except Exception:
             continue
 
-    # Secondary fallback (wttr.in live METAR/forecast + Kerala seasonal laterite soil baseline)
     ist_str = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%Y-%m-%dT%H:%M")
     default_top, default_deep = (0.39, 0.42) if month in {6, 7, 8, 9} else ((0.31, 0.35) if month in {10, 11, 12} else (0.19, 0.24))
     try:
@@ -688,13 +620,13 @@ def _fetch_weather_with_fallback(lat: float, lon: float, month: int) -> tuple[fl
             sm_top = round(min(0.52, default_top + (rain_24h * 0.0015)), 3)
             sm_deep = round(min(0.54, default_deep + (rain_24h * 0.0012)), 3)
             val = (precip_now, rain_24h, sm_top, sm_deep, ist_str, "IMD/METAR Backup Feed")
-            _WEATHER_CACHE[cache_key] = {"ts": _t.time(), "val": val}
+            _WEATHER_CACHE[cache_key] = {"ts": time.time(), "val": val}
             return val
     except Exception:
         pass
 
     val = (0.0, 0.0, default_top, default_deep, ist_str, "Kerala Seasonal Baseline (API Rate-Limited)")
-    _WEATHER_CACHE[cache_key] = {"ts": _t.time(), "val": val}
+    _WEATHER_CACHE[cache_key] = {"ts": time.time(), "val": val}
     return val
 
 
@@ -706,17 +638,13 @@ def get_live_district_weather(district: str, landmark: str = "") -> str:
     geo_header = f"GEO_META|place={geo['matched_name']}|district={geo['district']}|pin={geo.get('pincode', '')}|lat={lat:.4f}|lon={lon:.4f}|src={geo['source']}"
     matched_name = f"{geo['matched_name']} ({geo['district']}){pin_tag} [{geo['source']} @ {lat:.4f}, {lon:.4f}]"
 
-    ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
-    month = ist_now.month
+    month = datetime.now(timezone(timedelta(hours=5, minutes=30))).month
     if month in {6, 7, 8, 9}:
-        season_label = "SW Monsoon (Jun-Sep)"
-        sm_normal_cap, sm_sat_trigger = 0.45, 0.48
+        season_label, sm_normal_cap, sm_sat_trigger = "SW Monsoon (Jun-Sep)", 0.45, 0.48
     elif month in {10, 11, 12}:
-        season_label = "NE Monsoon / Post-Monsoon (Oct-Dec)"
-        sm_normal_cap, sm_sat_trigger = 0.42, 0.46
+        season_label, sm_normal_cap, sm_sat_trigger = "NE Monsoon / Post-Monsoon (Oct-Dec)", 0.42, 0.46
     else:
-        season_label = "Dry / Pre-Monsoon (Jan-May)"
-        sm_normal_cap, sm_sat_trigger = 0.28, 0.35
+        season_label, sm_normal_cap, sm_sat_trigger = "Dry / Pre-Monsoon (Jan-May)", 0.28, 0.35
 
     precip_now, rain_24h, sm_top, sm_deep, obs_time, feed_src = _fetch_weather_with_fallback(lat, lon, month)
     max_sm = max(sm_top, sm_deep)
@@ -780,9 +708,9 @@ def log_and_corroborate_report(district: str, panchayat: str, hazard_type: str, 
             logged_pg = True
         except Exception as e:
             print(f"⚠️ Supabase log_and_corroborate fallback to SQLite ({e})", flush=True)
+            _init_sqlite_db()
 
     if not logged_pg:
-        _init_sqlite_db()
         conn = sqlite3.connect(DB_PATH, timeout=10)
         cursor = conn.cursor()
         cursor.execute(
@@ -825,15 +753,14 @@ def log_and_corroborate_report(district: str, panchayat: str, hazard_type: str, 
 def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, malayalam_msg: str, photo_base64: str = "") -> str:
     _init_db()
     date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
-    hex_part = uuid.uuid4().hex[:6].upper()
-    dispatch_id = f"KSDMA-{date_part}-{hex_part}"
+    dispatch_id = f"KSDMA-{date_part}-{uuid.uuid4().hex[:6].upper()}"
     timestamp_utc = datetime.now(timezone.utc).isoformat()
 
     clean_place = re.sub(r"\s*\(PIN:\s*\d+\)", "", panchayat or "").strip()
     geo_res = resolve_kerala_location(landmark=clean_place, district=district)
     nearest_camps = get_nearest_relief_camps(float(geo_res["lat"]), float(geo_res["lon"]), limit=3)
-    camps_plain = ""
-    camps_html = ""
+
+    camps_plain, camps_html = "", ""
     if nearest_camps:
         lines_p = ["\n\n⛺ അടുത്തുള്ള KSDMA ദുരിതാശ്വാസ ക്യാമ്പുകൾ (Nearest Relief Camps):"]
         lines_h = ["\n\n⛺ <b>Nearest KSDMA Relief Camps:</b>"]
@@ -841,36 +768,30 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
             pin_s = f" (PIN: {c['pincode']})" if c.get("pincode") else ""
             cap_s = f" | Cap: {c['capacity']}" if c.get("capacity") else ""
             lines_p.append(f"{i}. {c['name']}{pin_s}{cap_s} — {c['distance_km']} km")
-            cap_h = f" | Cap: {c['capacity']}" if c.get("capacity") else ""
-            lines_h.append(f"{i}. {html.escape(c['name'])}{html.escape(pin_s)}{html.escape(cap_h)} — <b>{c['distance_km']} km</b>")
+            lines_h.append(f"{i}. {html.escape(c['name'])}{html.escape(pin_s)}{html.escape(cap_s)} — <b>{c['distance_km']} km</b>")
         camps_plain = "\n".join(lines_p)
         camps_html = "\n".join(lines_h)
-    full_broadcast_msg = f"{malayalam_msg}{camps_plain}"
 
+    full_broadcast_msg = f"{malayalam_msg}{camps_plain}"
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
     delivery_status = "DISPATCHED_TO_DB_ONLY"
 
     if bot_token and chat_id:
-        safe_dist = html.escape(district)
-        safe_panch = html.escape(panchayat)
-        safe_lvl = html.escape(alert_level)
-        safe_msg = html.escape(malayalam_msg)
         tg_text = (
             f"🚨 <b>KSDMA OFFICIAL EMERGENCY BROADCAST</b>\n"
             f"<b>Dispatch ID:</b> <code>{dispatch_id}</code>\n"
-            f"<b>Location:</b> {safe_panch}, {safe_dist}\n"
-            f"<b>Severity Level:</b> {safe_lvl}\n\n"
-            f"{safe_msg}{camps_html}"
+            f"<b>Location:</b> {html.escape(panchayat)}, {html.escape(district)}\n"
+            f"<b>Severity Level:</b> {html.escape(alert_level)}\n\n"
+            f"{html.escape(malayalam_msg)}{camps_html}"
         )
         try:
             if photo_base64 and "," in photo_base64:
-                import base64 as _b64
-                _raw_bytes = _b64.b64decode(photo_base64.split(",", 1)[1])
+                raw_bytes = base64.b64decode(photo_base64.split(",", 1)[1])
                 tg_resp = requests.post(
                     f"https://api.telegram.org/bot{bot_token}/sendPhoto",
                     data={"chat_id": chat_id, "caption": tg_text[:1020], "parse_mode": "HTML"},
-                    files={"photo": ("incident.jpg", _raw_bytes, "image/jpeg")},
+                    files={"photo": ("incident.jpg", raw_bytes, "image/jpeg")},
                     timeout=14,
                 )
             else:
@@ -894,7 +815,7 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
                 with conn.cursor() as cur:
                     cur.execute(
                         """
-                        INSERT INTO emergency_dispatches 
+                        INSERT INTO emergency_dispatches
                         (dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status)
                         VALUES (%s, %s, %s, %s, %s, %s, %s)
                         """,
@@ -904,14 +825,13 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
             saved_pg = True
         except Exception as e:
             print(f"⚠️ Supabase dispatch save fallback ({e})", flush=True)
+            _init_sqlite_db()
 
     if not saved_pg:
-        _init_sqlite_db()
         conn = sqlite3.connect(DB_PATH, timeout=10)
-        cursor = conn.cursor()
-        cursor.execute(
+        conn.execute(
             """
-            INSERT INTO emergency_dispatches 
+            INSERT INTO emergency_dispatches
             (dispatch_id, timestamp_utc, district, panchayat, alert_level, malayalam_msg, status)
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
