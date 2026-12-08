@@ -248,10 +248,12 @@ def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: 
 
     client = Groq(api_key=groq_key)
     vision_prompt = (
-        f"You are a KSDMA field damage visual verification AI. Citizen report says: '{raw_report}' (suspected hazard: {hazard_hint}). "
-        "Inspect this image and respond ONLY with valid JSON: "
+        "You are an objective, skeptical KSDMA visual damage assessor. Inspect ONLY what is physically visible in this image—do NOT assume or exaggerate hazards. "
+        "Distinguish carefully between: 'Fallen Tree / Road Blockage' (uprooted tree/branches across road, even with minor root-ball soil), "
+        "'Landslide / Mudslide' (large-scale earth/rock debris burying the road), 'Flooding / Waterlogging', 'Infrastructure Damage', or 'No Hazard Visible'. "
+        "Respond ONLY with valid JSON: "
         '{"visual_hazard_detected": "...", "estimated_severity": "LOW|MODERATE|HIGH|CRITICAL|NONE", '
-        '"is_genuine_field_photo": true, "visual_evidence_summary": "1 concise sentence describing water level, landslide/crack, blockage, or lack of hazard"}.'
+        '"is_genuine_field_photo": true, "visual_evidence_summary": "1 factual, unexaggerated sentence describing strictly what is visible in the photo"}.'
     )
 
     last_err = None
