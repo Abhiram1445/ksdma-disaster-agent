@@ -65,6 +65,14 @@ _RAIN_CACHE = {"ts": 0.0, "points": []}
 _INCIDENT_PINS, _APPROVED_RELIEF_CAMPS = _mcp.load_tactical_state(limit=25)
 
 
+def _requires_relief_camps(hazard_str: str, severity_str: str = "") -> bool:
+    h = (hazard_str or "").lower()
+    s = (severity_str or "").upper()
+    if any(k in h for k in ("tree", "branch", "traffic", "power", "pole", "minor")):
+        return False
+    return any(k in h for k in ("flood", "landslide", "mudslide", "waterlogging", "inundat", "cyclone", "surge", "erosion", "collapse", "dam")) or s in ("CRITICAL", "RED")
+
+
 @app.get("/tactical-map-data")
 async def tactical_map_data(lat: float = 10.35, lon: float = 76.45):
     now = _time.time()
@@ -228,6 +236,7 @@ async def approve_dispatch(
             "thread_id": req.thread_id,
             "collector_decision": req.approve,
             "dispatch_status": final_state.get("dispatch_status"),
+            "confirmed_hazard": final_state.get("confirmed_hazard", ""),
             "parsed_incident": final_state.get("parsed_incident"),
             "malayalam_alert_sent": final_state.get("malayalam_alert") if req.approve == "yes" else None,
         }
@@ -969,6 +978,34 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
     .btn-reject:hover { background: var(--red-bg); }
 
+    .confirmed-callout {
+      display: none;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 8px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid #16a34a;
+      color: var(--green-text);
+      font-size: 13.5px;
+    }
+    .confirmed-callout.show { display: block; }
+    .map-confirmed-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-text);
+      font-size: 13px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .map-confirmed-bar.show { display: flex; }
     .result-banner {
       margin-top: 14px;
       padding: 12px 14px;
@@ -1262,6 +1299,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
               <button class="btn-reject" id="rejectBtn" onclick="submitDecision('no')">Hold / Reject</button>
               <button type="button" class="link-btn" onclick="switchView('maps')">View on Map &rarr;</button>
             </div>
+            <div id="confirmedCallout" class="confirmed-callout"></div>
             <div id="dispatchBanner" class="result-banner" style="display:none;"></div>
           </div>
         </div>
@@ -1304,6 +1342,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           <span class="card-title">Live KSDMA Tactical Map &amp; Relief Camp Locator</span>
           <span class="step-label">Geospatial Operations</span>
         </div>
+        <div id="mapConfirmedBar" class="map-confirmed-bar"><span id="mapConfirmedText"></span><span id="mapCampNote" style="font-weight:500;font-size:12px;"></span></div>
         <div class="map-shell">
           <div id="tacticalMap"></div>
           <div class="map-legend">
@@ -1448,14 +1487,37 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           }).bindPopup(`<strong>${f.name}</strong><br>${tag}${f.pincode ? ' &bull; PIN: ' + f.pincode : ''}`).addTo(mapLayers);
         });
 
+        let latestConfirmed = window._confirmedIncident || null;
         (data.incidents || []).forEach(inc => {
           const st = (inc.status || 'PENDING').toUpperCase();
           const c = st === 'APPROVED' ? '#16a34a' : (st === 'REJECTED' ? '#64748b' : '#f97316');
-          const label = st === 'APPROVED' ? 'APPROVED & DISPATCHED' : (st === 'REJECTED' ? 'REJECTED / HELD' : 'PENDING REVIEW');
+          const confirmedHaz = (latestConfirmed && st === 'APPROVED') ? latestConfirmed.hazard : inc.hazard;
+          const label = st === 'APPROVED'
+            ? `CONFIRMED: ${confirmedHaz.toUpperCase()}`
+            : (st === 'REJECTED' ? 'REJECTED / HELD' : 'PENDING REVIEW');
+          if (st === 'APPROVED' && !latestConfirmed) {
+            const severe = /flood|landslide|mudslide|waterlogging|cyclone|surge|collapse/i.test(confirmedHaz) && !/tree|branch/i.test(confirmedHaz);
+            latestConfirmed = { place: `${inc.place}, ${inc.district}`, hazard: confirmedHaz, needsCamps: severe };
+          }
           L.circleMarker([inc.lat, inc.lon], {
             radius: 10, color: '#fff', weight: 2.5, fillColor: c, fillOpacity: 0.95
-          }).bindPopup(`<strong>${inc.place}, ${inc.district}</strong><br>Hazard: ${inc.hazard}<br>Status: <b style="color:${c}">${label}</b>`).addTo(mapLayers);
+          }).bindPopup(
+            `<strong>${inc.place}, ${inc.district}</strong><br>` +
+            (st === 'APPROVED'
+              ? `Confirmed Incident: <b style="color:#16a34a">${confirmedHaz}</b>`
+              : `Reported Hazard: ${inc.hazard}<br>Status: <b style="color:${c}">${label}</b>`)
+          ).addTo(mapLayers);
         });
+
+        const mapBar = document.getElementById('mapConfirmedBar');
+        if (latestConfirmed && mapBar) {
+          document.getElementById('mapConfirmedText').textContent =
+            `✅ Confirmed at ${latestConfirmed.place}: ${latestConfirmed.hazard}`;
+          document.getElementById('mapCampNote').textContent = latestConfirmed.needsCamps
+            ? '⛺ Relief camps displayed (evacuation-grade hazard)'
+            : 'ℹ️ Relief camps hidden (non-evacuation incident)';
+          mapBar.classList.add('show');
+        }
 
         if (zoomLevel > 7) {
           tacticalMap.flyTo([focusLat, focusLon], zoomLevel, { duration: 1.0 });
@@ -1528,6 +1590,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Analyzing report &amp; checking telemetry...';
       document.getElementById('dispatchBanner').style.display = 'none';
+      document.getElementById('confirmedCallout').classList.remove('show');
 
       try {
         const res = await fetch('/coordinate-response', {
@@ -1635,6 +1698,18 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             ? data.detail.map(e => `${e.loc.join('.')}: ${e.msg}`).join(' | ')
             : (data.detail || 'Authorization failed');
           throw new Error(msg);
+        }
+
+        const placeStr = document.getElementById('locHeading').textContent || 'Reported Location';
+        const hazStr = data.confirmed_hazard || (document.getElementById('hazardSub').textContent || '').replace('Detected Hazard:', '').trim() || 'Incident';
+        const isSevereEvac = /flood|landslide|mudslide|waterlogging|cyclone|surge|collapse/i.test(hazStr) && !/tree|branch/i.test(hazStr);
+
+        if (decision === 'yes') {
+          window._confirmedIncident = { place: placeStr, hazard: hazStr, needsCamps: isSevereEvac };
+          const callout = document.getElementById('confirmedCallout');
+          callout.innerHTML = `<strong>✅ Collector Confirmed:</strong> <b>${escapeHtml(placeStr)}</b> has an active <b>${escapeHtml(hazStr)}</b>.` +
+            (isSevereEvac ? ' Nearest KSDMA relief camps are now highlighted on the Tactical Map.' : ' Localized road/clearance incident — relief camps hidden.');
+          callout.classList.add('show');
         }
 
         banner.style.background = 'var(--green-bg)';
