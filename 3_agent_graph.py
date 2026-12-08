@@ -26,36 +26,6 @@ _mcp_spec.loader.exec_module(_mcp_mod)
 _qwen_model = None
 _qwen_tokenizer = None
 
-KERALA_PLACE_TO_DISTRICT = {
-    "kadakkal": "Kollam", "punalur": "Kollam", "kottarakkara": "Kollam", "karunagappally": "Kollam",
-    "paravur": "Kollam", "sasthamkotta": "Kollam", "pathanapuram": "Kollam", "anchal": "Kollam", "kollam": "Kollam",
-    "meppadi": "Wayanad", "vythiri": "Wayanad", "mananthavady": "Wayanad", "kalpetta": "Wayanad",
-    "sulthan bathery": "Wayanad", "mundakkai": "Wayanad", "chooralmala": "Wayanad", "wayanad": "Wayanad",
-    "munnar": "Idukki", "rajamala": "Idukki", "devikulam": "Idukki", "peerumedu": "Idukki",
-    "thodupuzha": "Idukki", "adimali": "Idukki", "kattappana": "Idukki", "nedumkandam": "Idukki", "idukki": "Idukki",
-    "neyyattinkara": "Thiruvananthapuram", "nedumangad": "Thiruvananthapuram", "attingal": "Thiruvananthapuram",
-    "varkala": "Thiruvananthapuram", "ponmudi": "Thiruvananthapuram", "thiruvananthapuram": "Thiruvananthapuram",
-    "ranni": "Pathanamthitta", "konni": "Pathanamthitta", "adoor": "Pathanamthitta", "thiruvalla": "Pathanamthitta",
-    "pandalam": "Pathanamthitta", "gavi": "Pathanamthitta", "pathanamthitta": "Pathanamthitta",
-    "kuttanad": "Alappuzha", "chengannur": "Alappuzha", "kayamkulam": "Alappuzha", "cherthala": "Alappuzha",
-    "haripad": "Alappuzha", "mavelikkara": "Alappuzha", "alappuzha": "Alappuzha",
-    "pala": "Kottayam", "changanassery": "Kottayam", "vaikom": "Kottayam", "kanjirappally": "Kottayam",
-    "erattupetta": "Kottayam", "mundakayam": "Kottayam", "kottayam": "Kottayam",
-    "aluva": "Ernakulam", "perumbavoor": "Ernakulam", "muvattupuzha": "Ernakulam", "kothamangalam": "Ernakulam",
-    "kochi": "Ernakulam", "angamaly": "Ernakulam", "paravoor": "Ernakulam", "ernakulam": "Ernakulam",
-    "chalakudy": "Thrissur", "athirappilly": "Thrissur", "kodungallur": "Thrissur", "irinjalakuda": "Thrissur",
-    "kunnamkulam": "Thrissur", "guruvayur": "Thrissur", "thrissur": "Thrissur",
-    "attappadi": "Palakkad", "mannarkkad": "Palakkad", "ottapalam": "Palakkad", "pattambi": "Palakkad",
-    "chittur": "Palakkad", "alathur": "Palakkad", "nelliyampathy": "Palakkad", "palakkad": "Palakkad",
-    "nilambur": "Malappuram", "kavalappara": "Malappuram", "perinthalmanna": "Malappuram", "manjeri": "Malappuram",
-    "tirur": "Malappuram", "ponnani": "Malappuram", "kondotty": "Malappuram", "malappuram": "Malappuram",
-    "thamarassery": "Kozhikode", "kodenchery": "Kozhikode", "koyilandy": "Kozhikode", "vadakara": "Kozhikode",
-    "perambra": "Kozhikode", "vilangad": "Kozhikode", "kozhikode": "Kozhikode",
-    "iritty": "Kannur", "taliparamba": "Kannur", "thalassery": "Kannur", "payyanur": "Kannur",
-    "kuthuparamba": "Kannur", "aralam": "Kannur", "kannur": "Kannur",
-    "kanhangad": "Kasaragod", "nileshwaram": "Kasaragod", "manjeshwar": "Kasaragod", "kasaragod": "Kasaragod",
-}
-
 MANGLISH_NOISE_WORDS = {
     "nalla", "mazha", "maza", "ond", "und", "veedukalil", "vellam", "keri",
     "thudarnnu", "peyyunnu", "kunnu", "idiyan", "chance", "road", "block",
@@ -209,14 +179,6 @@ def resolve_kerala_geography(raw_report: str, llm_district: str, llm_location: s
             pin = geo.get("pincode", "").strip()
             formatted_place = f"{place} (PIN: {pin})" if pin else place
             return dist, formatted_place
-
-    combined = f"{raw_report} {llm_location}".lower()
-    for place, dist in sorted(KERALA_PLACE_TO_DISTRICT.items(), key=lambda x: len(x[0]), reverse=True):
-        if re.search(rf"\b{re.escape(place)}\b", combined):
-            clean_place = place.title() if place != dist.lower() else dist
-            geo = _mcp_mod.resolve_kerala_location(landmark=clean_place, district=dist)
-            pin = geo.get("pincode", "").strip()
-            return dist, (f"{clean_place} (PIN: {pin})" if pin else clean_place)
 
     return llm_district.strip().title(), cleaned_location or "Reported Area"
 
