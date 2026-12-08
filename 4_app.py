@@ -1356,3 +1356,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
   </script>
 </body>
 </html>"""
+
+@app.get("/", response_class=HTMLResponse)
+async def collector_dashboard():
+    return DASHBOARD_HTML
