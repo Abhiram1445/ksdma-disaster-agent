@@ -665,36 +665,69 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     .upload-box {
-      margin-top: 14px;
-      border: 1px dashed var(--border-strong);
+      margin-top: 16px;
+      border: 2px dashed var(--border-strong);
       background: var(--surface-alt);
-      border-radius: 8px;
-      padding: 12px 14px;
+      border-radius: 10px;
+      padding: 20px 18px;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: var(--cite-bg);
+    }
+    .upload-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+    .upload-info strong {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .upload-info small {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .photo-preview-wrap {
+      margin-top: 12px;
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-wrap: wrap;
-    }
-    .upload-info { font-size: 12.5px; color: var(--text-secondary); }
-    .upload-info small { display: block; font-size: 11px; color: var(--text-muted); }
-    .upload-actions { display: flex; align-items: center; gap: 8px; }
-    .photo-preview-wrap {
-      margin-top: 10px;
-      display: none;
-      align-items: center;
-      gap: 12px;
       background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 10px 14px;
     }
     .photo-preview-wrap.show { display: flex; }
+    .photo-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
     .photo-thumb {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid var(--border-strong);
     }
     .visual-card {
@@ -893,6 +926,26 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       white-space: pre-wrap;
     }
 
+    .action-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+    }
+    .action-bullets li {
+      position: relative;
+      padding-left: 18px;
+      line-height: 1.55;
+    }
+    .action-bullets li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--accent);
+      font-weight: 700;
+    }
     .sop-cite {
       display: inline-block;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1188,23 +1241,23 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="char-counter" id="charCounter">83 characters</div>
           </div>
 
-          <div class="upload-box">
+          <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)" />
+          <div id="uploadDropzone" class="upload-box" onclick="document.getElementById('photoInput').click()">
+            <div class="upload-icon">📷</div>
             <div class="upload-info">
-              <strong>Attach Field Photo (Optional)</strong>
-              <small>Floodwater, landslide crack, or fallen tree &bull; Auto-compressed for fast AI vision check</small>
-            </div>
-            <div class="upload-actions">
-              <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)" />
-              <button type="button" class="preset-btn" onclick="document.getElementById('photoInput').click()">📷 Choose Photo</button>
-              <button type="button" id="clearPhotoBtn" class="preset-btn" style="display:none;" onclick="clearPhoto()">Remove</button>
+              <strong>Upload Ground Photo (Optional)</strong>
+              <small>Click to attach a photo of flooding, landslide, fallen tree, or road blockage (JPG, PNG)</small>
             </div>
           </div>
           <div id="photoPreviewWrap" class="photo-preview-wrap">
-            <img id="photoThumb" class="photo-thumb" alt="Selected field photo" />
-            <div style="font-size:12.5px; color:var(--text-secondary);">
-              <strong id="photoName">photo.jpg</strong>
-              <div id="photoMeta" style="font-size:11.5px; color:var(--text-muted);">Ready for Groq Vision verification</div>
+            <div class="photo-preview-left">
+              <img id="photoThumb" class="photo-thumb" alt="Selected ground photo" />
+              <div style="font-size:13px; color:var(--text);">
+                <strong id="photoName">photo.jpg</strong>
+                <div id="photoMeta" style="font-size:12px; color:var(--text-muted);">Photo attached to report</div>
+              </div>
             </div>
+            <button type="button" id="clearPhotoBtn" class="preset-btn" onclick="clearPhoto()">Remove</button>
           </div>
 
           <div class="presets">
@@ -1398,8 +1451,20 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     function renderFormattedActionPlan(rawText) {
-      const safe = escapeHtml(rawText || '—');
-      return safe.replace(/\[Page\s*(\d+)\]/gi, '<span class="sop-cite">Page $1</span>');
+      const text = (rawText || '—').trim();
+      const lines = text
+        .split(/\n+|(?=\s*[•\-\*]\s+)/)
+        .map(l => l.replace(/^[•\-\*\d\.\)]+\s*/, '').trim())
+        .filter(Boolean);
+
+      const items = (lines.length > 1 ? lines : text.split(/(?<=\.)\s+(?=[A-Z])/).filter(Boolean))
+        .map(line => {
+          const safe = escapeHtml(line).replace(/\[Page\s*(\d+)\]/gi, '<span class="sop-cite">Page $1</span>');
+          return `<li>${safe}</li>`;
+        })
+        .join('');
+
+      return `<ul class="action-bullets">${items}</ul>`;
     }
 
     function switchView(viewName) {
@@ -1565,9 +1630,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           window._selectedImageBase64 = compressed;
           document.getElementById('photoThumb').src = compressed;
           document.getElementById('photoName').textContent = file.name;
-          document.getElementById('photoMeta').textContent = `Compressed to ${w}x${h} JPEG (${Math.round(compressed.length / 1024)} KB)`;
+          document.getElementById('photoMeta').textContent = `Attached (${Math.round(compressed.length / 1024)} KB) • Ready to send`;
           document.getElementById('photoPreviewWrap').classList.add('show');
-          document.getElementById('clearPhotoBtn').style.display = 'inline-block';
+          document.getElementById('uploadDropzone').style.display = 'none';
         };
         img.src = e.target.result;
       };
@@ -1578,7 +1643,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       window._selectedImageBase64 = "";
       document.getElementById('photoInput').value = "";
       document.getElementById('photoPreviewWrap').classList.remove('show');
-      document.getElementById('clearPhotoBtn').style.display = 'none';
+      document.getElementById('uploadDropzone').style.display = 'flex';
     }
 
     async function runTriage() {

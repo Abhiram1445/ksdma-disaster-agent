@@ -214,6 +214,102 @@ class DisasterAgentState(TypedDict):
     dispatch_status: str
 
 
+DISTRICT_MALAYALAM = {
+    "Thiruvananthapuram": "തിരുവനന്തപുരം",
+    "Kollam": "കൊല്ലം",
+    "Pathanamthitta": "പത്തനംതിട്ട",
+    "Alappuzha": "ആലപ്പുഴ",
+    "Kottayam": "കോട്ടയം",
+    "Idukki": "ഇടുക്കി",
+    "Ernakulam": "എറണാകുളം",
+    "Thrissur": "തൃശ്ശൂർ",
+    "Palakkad": "പാലക്കാട്",
+    "Malappuram": "മലപ്പുറം",
+    "Kozhikode": "കോഴിക്കോട്",
+    "Wayanad": "വയനാട്",
+    "Kannur": "കണ്ണൂർ",
+    "Kasaragod": "കാസർഗോഡ്",
+}
+
+PLACE_MALAYALAM = {
+    "munnar": "മൂന്നാർ",
+    "meppadi": "മേപ്പാടി",
+    "kadakkal": "കടയ്ക്കൽ",
+    "kuttanad": "കുട്ടനാട്",
+    "chalakudy": "ചാലക്കുടി",
+    "nilambur": "നിലമ്പൂർ",
+    "iritty": "ഇരിട്ടി",
+    "thamarassery": "താമരശ്ശേരി",
+    "ponmudi": "പൊന്മുടി",
+    "vagamon": "വാഗമൺ",
+    "devikulam": "ദേവികുളം",
+    "adimali": "അടിമാലി",
+}
+
+
+def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
+    """Normalize common Kerala Manglish hazard terms (maram, vellam, mazha, tadassam) for the 3B parser."""
+    txt = (raw_report or "").lower()
+    has_maram = any(w in txt for w in ("maram", "marangal", "kombu", "tree"))
+    has_tadassam = any(w in txt for w in ("tadassam", "thadassam", "thadasapettu", "block", "roadil", "gathagatham"))
+    has_landslide = any(w in txt for w in ("urulpottal", "urulpott", "mannu idinju", "mannidichil", "kunnu idiyan", "landslide", "mudslide"))
+    has_vellam = any(w in txt for w in ("vellam", "vellappokkam", "vellapokkam", "kayarunnu", "keri", "thodu", "puzha", "flood", "waterlog"))
+    has_mazha = any(w in txt for w in ("mazha", "kanatha mazha", "shaktamaya mazha", "rain"))
+
+    cur_haz = str(incident.get("hazard_type", "")).strip()
+    if has_landslide:
+        incident["hazard_type"] = "Landslide / Slope Failure"
+    elif has_maram and has_tadassam:
+        incident["hazard_type"] = "Fallen Tree & Road Blockage"
+    elif has_maram:
+        incident["hazard_type"] = "Fallen Tree"
+    elif has_vellam:
+        incident["hazard_type"] = "Flood / Waterlogging"
+    elif has_tadassam and (not cur_haz or cur_haz.lower() in ("unknown", "other", "weather alert", "general")):
+        incident["hazard_type"] = "Road Blockage"
+    elif has_mazha and (not cur_haz or cur_haz.lower() in ("unknown", "other", "general")):
+        incident["hazard_type"] = "Heavy Rainfall"
+
+    # Improve English summary if the 3B model left raw Manglish untranslated
+    eng_sum = str(incident.get("english_summary", "")).strip()
+    if not eng_sum or any(w in eng_sum.lower() for w in ("maram", "tadassam", "thadassam", "mazha", "vellam")):
+        parts = []
+        if has_maram:
+            parts.append("tree fallen across the road")
+        if has_landslide:
+            parts.append("landslide / soil slip risk")
+        if has_vellam:
+            parts.append("waterlogging / flooding reported")
+        if has_tadassam:
+            parts.append("traffic / road obstruction")
+        if has_mazha:
+            parts.append("continuous heavy rainfall")
+        if parts:
+            loc = incident.get("panchayat_or_location") or incident.get("district") or "reported location"
+            incident["english_summary"] = f"Citizen report from {loc}: " + ", ".join(parts).capitalize() + "."
+    return incident
+
+
+def _fix_malayalam_names(text: str) -> str:
+    """Fix common LLM phonetic misspellings of Kerala districts and towns in Malayalam."""
+    if not text:
+        return text
+    fixes = {
+        "ഐദുക്കി": "ഇടുക്കി",
+        "ഇദുക്കി": "ഇടുക്കി",
+        "മുനാർ": "മൂന്നാർ",
+        "മുന്നാർ": "മൂന്നാർ",
+        "വയനാഡ്": "വയനാട്",
+        "ആലപ്പുഴാ": "ആലപ്പുഴ",
+        "എറണാകുളം": "എറണാകുളം",
+        "തൃശൂർ": "തൃശ്ശൂർ",
+        "കോഴിക്കോട്": "കോഴിക്കോട്",
+    }
+    for bad, good in fixes.items():
+        text = text.replace(bad, good)
+    return text
+
+
 def _resolve_active_vision_model(client: Groq) -> list[str]:
     """Return ordered list of vision-capable Groq models enabled on this API key."""
     candidates = [
