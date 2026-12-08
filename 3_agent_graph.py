@@ -59,7 +59,122 @@ KERALA_PLACE_TO_DISTRICT = {
 MANGLISH_NOISE_WORDS = {
     "nalla", "mazha", "maza", "ond", "und", "veedukalil", "vellam", "keri",
     "thudarnnu", "peyyunnu", "kunnu", "idiyan", "chance", "road", "block",
+    "maram", "veenu", "tadassam", "thadassam", "aayi", "kombu", "odinju",
 }
+
+DISTRICT_MALAYALAM = {
+    "Thiruvananthapuram": "തിരുവനന്തപുരം",
+    "Kollam": "കൊല്ലം",
+    "Pathanamthitta": "പത്തനംതിട്ട",
+    "Alappuzha": "ആലപ്പുഴ",
+    "Kottayam": "കോട്ടയം",
+    "Idukki": "ഇടുക്കി",
+    "Ernakulam": "എറണാകുളം",
+    "Thrissur": "തൃശ്ശൂർ",
+    "Palakkad": "പാലക്കാട്",
+    "Malappuram": "മലപ്പുറം",
+    "Kozhikode": "കോഴിക്കോട്",
+    "Wayanad": "വയനാട്",
+    "Kannur": "കണ്ണൂർ",
+    "Kasaragod": "കാസർഗോഡ്",
+}
+
+PLACE_MALAYALAM = {
+    "munnar": "മൂന്നാർ",
+    "meppadi": "മേപ്പാടി",
+    "kadakkal": "കടയ്ക്കൽ",
+    "kuttanad": "കുട്ടനാട്",
+    "chalakudy": "ചാലക്കുടി",
+    "nilambur": "നിലമ്പൂർ",
+    "iritty": "ഇരിട്ടി",
+    "thamarassery": "താമരശ്ശേരി",
+    "ponmudi": "പൊന്മുടി",
+    "vagamon": "വാഗമൺ",
+    "devikulam": "ദേവികുളം",
+    "adimali": "അടിമാലി",
+}
+
+MANGLISH_HAZARD_GLOSSARY = [
+    (("urulpottal", "urulpott"), "Landslide / Debris Flow", "landslide / debris flow"),
+    (("mannidichil", "mannu idinju", "mannidinju"), "Landslide / Mudslide", "mudslide / earth collapse"),
+    (("kunnidichil", "kunnu idiyan", "kunnu idinju"), "Landslide / Hill Collapse", "hill slope collapse"),
+    (("kallu urundu", "kallurundu"), "Rockfall", "rocks rolling down onto road"),
+    (("cheril",), "Mud / Slush Hazard", "heavy mud and slush accumulation"),
+    (("maram kadapuzhi",), "Uprooted Tree / Road Blockage", "uprooted tree blocking the road"),
+    (("maram veenu", "maram"), "Fallen Tree / Road Blockage", "tree fallen across the road"),
+    (("kombu odinju", "kombu veenu", "kombu"), "Fallen Branch / Road Blockage", "snapped tree branch blocking the road"),
+    (("post odinju", "kambi potti"), "Downed Electric Pole / Live Wire", "snapped electric pole / broken power line"),
+    (("kodunkattu", "kattu adichu"), "Storm / Strong Gale", "severe storm winds"),
+    (("malamvellappokkam",), "Flash Flood", "sudden flash flood"),
+    (("ozhukkil pettu",), "Swept in Water Current", "person or vehicle caught in strong water current"),
+    (("mungi",), "Submergence / Drowning Risk", "area or vehicle submerged in deep water"),
+    (("karayidinju",), "Riverbank Collapse / Erosion", "riverbank collapse and erosion"),
+    (("vellappokkam", "vellapokkam"), "Flood", "active flooding"),
+    (("vellam kayari", "vellam keri"), "Flood / House Inundation", "floodwater entering homes and roads"),
+    (("vellam pongi",), "Rising Water Level", "rapidly rising river or stream water level"),
+    (("ozhukku",), "Strong Water Current", "dangerous water current"),
+    (("chuzhi",), "Whirlpool / Water Hazard", "dangerous whirlpool"),
+    (("kallamazha",), "Torrential Downpour", "torrential rain downpour"),
+]
+
+
+def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
+    txt = (raw_report or "").lower()
+    matched_hazards = []
+    matched_phrases = []
+
+    for keywords, haz_label, eng_phrase in MANGLISH_HAZARD_GLOSSARY:
+        if any(k in txt for k in keywords):
+            if haz_label not in matched_hazards:
+                matched_hazards.append(haz_label)
+            if eng_phrase not in matched_phrases:
+                matched_phrases.append(eng_phrase)
+
+    has_tadassam = any(w in txt for w in ("tadassam", "thadassam", "thadasapettu", "gathagatham", "block"))
+    has_mazha = any(w in txt for w in ("mazha", "rain"))
+
+    if matched_hazards:
+        primary_haz = matched_hazards[0]
+        if has_tadassam and "Blockage" not in primary_haz and "Landslide" not in primary_haz:
+            primary_haz = f"{primary_haz} & Road Blockage"
+        incident["hazard_type"] = primary_haz
+    elif has_tadassam:
+        incident["hazard_type"] = "Road Blockage"
+    elif has_mazha:
+        incident["hazard_type"] = "Heavy Rainfall"
+
+    if has_tadassam and "traffic obstruction" not in matched_phrases:
+        matched_phrases.append("traffic obstruction")
+    if has_mazha and not matched_phrases:
+        matched_phrases.append("continuous rainfall")
+
+    loc = incident.get("panchayat_or_location") or incident.get("district") or "reported area"
+    if matched_phrases:
+        incident["english_summary"] = f"Field report from {loc}: " + ", ".join(matched_phrases).capitalize() + "."
+    else:
+        eng_sum = re.sub(r"\s*\(district outside primary schema\)\.?", "", str(incident.get("english_summary", ""))).strip()
+        incident["english_summary"] = eng_sum or f"Field report from {loc}: {raw_report}"
+
+    return incident
+
+
+def _fix_malayalam_names(text: str) -> str:
+    if not text:
+        return text
+    fixes = {
+        "ഐദുക്കി": "ഇടുക്കി",
+        "ഇദുക്കി": "ഇടുക്കി",
+        "മുനാർ": "മൂന്നാർ",
+        "മുന്നാർ": "മൂന്നാർ",
+        "വയനാഡ്": "വയനാട്",
+        "ആലപ്പുഴാ": "ആലപ്പുഴ",
+        "തൃശൂർ": "തൃശ്ശൂർ",
+        "ഭൂസ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
+        "ലാൻഡ്സ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
+    }
+    for bad, good in fixes.items():
+        text = text.replace(bad, good)
+    return text
 
 
 def resolve_kerala_geography(raw_report: str, llm_district: str, llm_location: str) -> tuple[str, str]:
@@ -151,7 +266,6 @@ def load_local_qwen_adapter():
 
 
 def _parse_via_modal_or_groq(raw_report: str, system_prompt: str) -> dict:
-    """Call fine-tuned Qwen2.5-3B on Modal first, with Groq openai/gpt-oss-120b fallback."""
     modal_url = os.environ.get("MODAL_PARSER_URL", "https://abhiram1445--parse.us-east.modal.run").strip()
     if modal_url:
         try:
@@ -212,145 +326,10 @@ class DisasterAgentState(TypedDict):
     action_plan: str
     malayalam_alert: str
     dispatch_status: str
-
-
-DISTRICT_MALAYALAM = {
-    "Thiruvananthapuram": "തിരുവനന്തപുരം",
-    "Kollam": "കൊല്ലം",
-    "Pathanamthitta": "പത്തനംതിട്ട",
-    "Alappuzha": "ആലപ്പുഴ",
-    "Kottayam": "കോട്ടയം",
-    "Idukki": "ഇടുക്കി",
-    "Ernakulam": "എറണാകുളം",
-    "Thrissur": "തൃശ്ശൂർ",
-    "Palakkad": "പാലക്കാട്",
-    "Malappuram": "മലപ്പുറം",
-    "Kozhikode": "കോഴിക്കോട്",
-    "Wayanad": "വയനാട്",
-    "Kannur": "കണ്ണൂർ",
-    "Kasaragod": "കാസർഗോഡ്",
-}
-
-PLACE_MALAYALAM = {
-    "munnar": "മൂന്നാർ",
-    "meppadi": "മേപ്പാടി",
-    "kadakkal": "കടയ്ക്കൽ",
-    "kuttanad": "കുട്ടനാട്",
-    "chalakudy": "ചാലക്കുടി",
-    "nilambur": "നിലമ്പൂർ",
-    "iritty": "ഇരിട്ടി",
-    "thamarassery": "താമരശ്ശേരി",
-    "ponmudi": "പൊന്മുടി",
-    "vagamon": "വാഗമൺ",
-    "devikulam": "ദേവികുളം",
-    "adimali": "അടിമാലി",
-}
-
-
-MANGLISH_HAZARD_GLOSSARY = [
-    # Landslide & Slope Hazards
-    (("urulpottal", "urulpott"), "Landslide / Debris Flow", "landslide / debris flow"),
-    (("mannidichil", "mannu idinju", "mannidinju"), "Landslide / Mudslide", "mudslide / earth collapse"),
-    (("kunnidichil", "kunnu idiyan", "kunnu idinju"), "Landslide / Hill Collapse", "hill slope collapse"),
-    (("kallu urundu", "kallurundu"), "Rockfall", "rocks rolling down onto road"),
-    (("cheril",), "Mud / Slush Hazard", "heavy mud and slush accumulation"),
-    # Tree, Wind & Electrical Hazards
-    (("maram kadapuzhi",), "Uprooted Tree / Road Blockage", "uprooted tree blocking the road"),
-    (("maram veenu", "maram"), "Fallen Tree / Road Blockage", "tree fallen across the road"),
-    (("kombu odinju", "kombu veenu", "kombu"), "Fallen Branch / Road Blockage", "snapped tree branch blocking the road"),
-    (("post odinju", "kambi potti"), "Downed Electric Pole / Live Wire", "snapped electric pole / broken power line"),
-    (("kodunkattu", "kattu adichu"), "Storm / Strong Gale", "severe storm winds"),
-    # Flood & Water Hazards
-    (("malamvellappokkam",), "Flash Flood", "sudden flash flood"),
-    (("ozhukkil pettu",), "Swept in Water Current", "person/vehicle caught in strong water current"),
-    (("mungi",), "Submergence / Drowning Risk", "area/vehicle submerged in deep water"),
-    (("karayidinju",), "Riverbank Collapse / Erosion", "riverbank collapse and erosion"),
-    (("vellappokkam", "vellapokkam"), "Flood", "active flooding"),
-    (("vellam kayari", "vellam keri"), "Flood / House Inundation", "floodwater entering homes and roads"),
-    (("vellam pongi",), "Rising Water Level", "rapidly rising river/stream water level"),
-    (("ozhukku",), "Strong Water Current", "dangerous water current"),
-    (("chuzhi",), "Whirlpool / Water Hazard", "dangerous whirlpool"),
-    (("kallamazha",), "Torrential Downpour", "torrential rain downpour"),
-]
-
-
-def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
-    txt = (raw_report or "").lower()
-    matched_hazards = []
-    matched_phrases = []
-
-    for keywords, haz_label, eng_phrase in MANGLISH_HAZARD_GLOSSARY:
-        if any(k in txt for k in keywords):
-            if haz_label not in matched_hazards:
-                matched_hazards.append(haz_label)
-            if eng_phrase not in matched_phrases:
-                matched_phrases.append(eng_phrase)
-
-    has_tadassam = any(w in txt for w in ("tadassam", "thadassam", "thadasapettu", "gathagatham", "block"))
-    has_mazha = any(w in txt for w in ("mazha", "rain"))
-
-    if matched_hazards:
-        primary_haz = matched_hazards[0]
-        if has_tadassam and "Blockage" not in primary_haz and "Landslide" not in primary_haz:
-            primary_haz = f"{primary_haz} & Road Blockage"
-        incident["hazard_type"] = primary_haz
-    elif has_tadassam:
-        incident["hazard_type"] = "Road Blockage"
-    elif has_mazha:
-        incident["hazard_type"] = "Heavy Rainfall"
-
-    if has_tadassam and "traffic obstruction" not in matched_phrases:
-        matched_phrases.append("traffic obstruction")
-    if has_mazha and not matched_phrases:
-        matched_phrases.append("continuous rainfall")
-
-    loc = incident.get("panchayat_or_location") or incident.get("district") or "reported area"
-    if matched_phrases:
-        incident["english_summary"] = f"Field report from {loc}: " + ", ".join(matched_phrases).capitalize() + "."
-    else:
-        eng_sum = re.sub(r"\s*\(district outside primary schema\)\.?", "", str(incident.get("english_summary", ""))).strip()
-        incident["english_summary"] = eng_sum or f"Field report from {loc}: {raw_report}"
-
-    return incident
-
-
-def _fix_malayalam_names(text: str) -> str:
-    """Correct LLM phonetic misspellings of Kerala places and hybrid English-Malayalam words."""
-    if not text:
-        return text
-    fixes = {
-        "ഐദുക്കി": "ഇടുക്കി",
-        "ഇദുക്കി": "ഇടുക്കി",
-        "ഇടുക്കി ജില്ല": "ഇടുക്കി ജില്ല",
-        "മുനാർ": "മൂന്നാർ",
-        "മുന്നാർ": "മൂന്നാർ",
-        "വയനാഡ്": "വയനാട്",
-        "ആലപ്പുഴാ": "ആലപ്പുഴ",
-        "തൃശൂർ": "തൃശ്ശൂർ",
-        "ഭൂസ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
-        "ലാൻഡ്സ്ലൈഡ്": "മണ്ണിടിച്ചിൽ",
-    }
-    for bad, good in fixes.items():
-        text = text.replace(bad, good)
-    return text
-    fixes = {
-        "ഐദുക്കി": "ഇടുക്കി",
-        "ഇദുക്കി": "ഇടുക്കി",
-        "മുനാർ": "മൂന്നാർ",
-        "മുന്നാർ": "മൂന്നാർ",
-        "വയനാഡ്": "വയനാട്",
-        "ആലപ്പുഴാ": "ആലപ്പുഴ",
-        "എറണാകുളം": "എറണാകുളം",
-        "തൃശൂർ": "തൃശ്ശൂർ",
-        "കോഴിക്കോട്": "കോഴിക്കോട്",
-    }
-    for bad, good in fixes.items():
-        text = text.replace(bad, good)
-    return text
+    confirmed_hazard: str
 
 
 def _resolve_active_vision_model(client: Groq) -> list[str]:
-    """Return ordered list of vision-capable Groq models enabled on this API key."""
     candidates = [
         "qwen/qwen3.8-27b",
         "meta-llama/llama-4-maverick-17b-128e-instruct",
@@ -374,7 +353,6 @@ def _resolve_active_vision_model(client: Groq) -> list[str]:
 
 
 def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: str) -> str:
-    """Analyze citizen-uploaded field image via Groq Vision in ~1s (0s if no image)."""
     if not image_base64 or not image_base64.startswith("data:image"):
         return "NO_IMAGE_ATTACHED"
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -499,16 +477,9 @@ def parse_citizen_report(state: DisasterAgentState) -> dict:
             english_summary=raw_report,
         )
 
-    return {"parsed_incident": validated.model_dump()}
+    enriched = _enrich_manglish_incident(raw_report, validated.model_dump())
+    return {"parsed_incident": enriched}
 
-
-
-
-def parse_citizen_report_node(state: DisasterAgentState):
-    res = _raw_parse_citizen_report_node(state)
-    if isinstance(res, dict) and "parsed_incident" in res:
-        res["parsed_incident"] = _enrich_manglish_incident(state.get("raw_report", ""), res["parsed_incident"])
-    return res
 
 async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     incident = state["parsed_incident"]
@@ -642,14 +613,14 @@ Evaluate whether this citizen emergency report is genuine by cross-checking ALL 
    - `"CONFIRMED_EMERGENCY"` (if weather/soil moisture physically confirms risk OR 2+ reports confirm a crowd cluster OR field photo visually confirms genuine flood/landslide/damage)
    - `"NEEDS_FIELD_VERIFICATION"` (if weather is dry/uncorroborated AND only 1 report exists — advise DEOC to verify via Village Officer/Police before mass panic broadcast)
 2. **Anti-Hallucination Self-Grader (`is_grounded`):** Set `true` only if retrieved KSDMA Orange Book excerpts support the recommended action.
-3. **Action Plan (`ksdma_action_plan`):** Write a concise action plan for the District Collector citing `[Page X]` from the excerpts. Explicitly mention whether weather telemetry and crowd report counts corroborate the concern.
-4. **Malayalam Alert (`malayalam_alert`):** Draft a crisp 2-sentence citizen notice in **Malayalam script** for {location}, {district} (under 250 characters), including the 6-digit PIN code if present in `{location}`. If `credibility_verdict` is `"NEEDS_FIELD_VERIFICATION"`, keep the Malayalam tone calm and advisory (e.g., "ജാഗ്രത പാലിക്കുക; വില്ലേജ് ഓഫീസറുടെ നിർദ്ദേശങ്ങൾ ശ്രദ്ധിക്കുക" — stay alert and follow Village Officer instructions) without ordering mass evacuation.
+3. **Action Plan (`ksdma_action_plan`):** Write 3 to 4 concise action bullets separated by newline characters (\n). Start each line with '• ' (do NOT use inline 1) 2) 3) numbering). Cite exact `[Page X]` from the excerpts and note whether weather, crowd count, and visual check corroborate the report.
+4. **Malayalam Alert (`malayalam_alert`):** Draft a crisp, grammatically natural 2-sentence citizen notice in pure **Malayalam script** for {location}, {district} (under 250 characters), including the 6-digit PIN code if present in `{location}`. IMPORTANT SPELLING: Spell Idukki as 'ഇടുക്കി' (NEVER ഐദുക്കി), Munnar as 'മൂന്നാർ' (NEVER മുനാർ), and landslide as 'മണ്ണിടിച്ചിൽ' (NEVER ഭൂസ്ലൈഡ്). If `credibility_verdict` is `"NEEDS_FIELD_VERIFICATION"`, keep the tone calm and advisory ("ജാഗ്രത പാലിക്കുക; വില്ലേജ് ഓഫീസറുടെ നിർദ്ദേശങ്ങൾ ശ്രദ്ധിക്കുക") without ordering mass evacuation.
 
 Output ONLY raw JSON:
 {{
   "credibility_verdict": "CONFIRMED_EMERGENCY" or "NEEDS_FIELD_VERIFICATION",
   "is_grounded": true,
-  "ksdma_action_plan": "...",
+  "ksdma_action_plan": "• ...\\n• ...\\n• ...",
   "malayalam_alert": "..."
 }}"""
 
@@ -664,26 +635,29 @@ Output ONLY raw JSON:
     cleaned_resp = re.sub(r"<think>.*?</think>", "", raw_resp, flags=re.DOTALL).strip()
     json_match = re.search(r"\{.*\}", cleaned_resp, re.DOTALL)
 
+    _dist_ml = DISTRICT_MALAYALAM.get(district, district)
+    _loc_ml = PLACE_MALAYALAM.get(re.sub(r"\s*\(PIN:.*", "", location).lower().strip(), location)
     fallback_ml = (
-        f"KSDMA അടിയന്തര ജാഗ്രതാ നിർദ്ദേശം ({district} - {location}): "
-        f"കനത്ത മഴയും മണ്ണിടിച്ചിൽ സാധ്യതയും ഉള്ളതിനാൽ അപകടസാധ്യതാ മേഖലകളിലുള്ളവർ ഉടൻ ദുരിതാശ്വാസ ക്യാമ്പുകളിലേക്ക് മാറുക."
+        f"KSDMA ജാഗ്രതാ നിർദ്ദേശം ({_dist_ml} - {_loc_ml}): "
+        f"പ്രദേശത്ത് പ്രതികൂല കാലാവസ്ഥയും ഗതാഗത തടസ്സവും റിപ്പോർട്ട് ചെയ്തിട്ടുള്ളതിനാൽ പൊതുജനങ്ങൾ ജാഗ്രത പാലിക്കുക. "
+        f"അടിയന്തര സഹായത്തിന് 1077 എന്ന നമ്പറിൽ ബന്ധപ്പെടുക."
     )
 
     try:
         data = json.loads(json_match.group(0)) if json_match else {}
         credibility_verdict = data.get("credibility_verdict", "NEEDS_FIELD_VERIFICATION")
         is_grounded = bool(data.get("is_grounded", True))
-        action_plan = data.get("ksdma_action_plan") or "Verify via Village Officer and prepare relief camps per KSDMA Orange Book [Page 38]."
-        malayalam_alert = data.get("malayalam_alert") or fallback_ml
+        action_plan = data.get("ksdma_action_plan") or "• Verify via Village Officer and prepare relief camps per KSDMA Orange Book [Page 38]."
+        malayalam_alert = _fix_malayalam_names(data.get("malayalam_alert") or fallback_ml)
     except Exception as _ge:
         print(f"⚠️ Groq briefing JSON parse fallback ({_ge}) | raw={cleaned_resp[:220]}", flush=True)
         credibility_verdict = "CONFIRMED_EMERGENCY" if ("IMD_RED" in weather or "IMD_ORANGE" in weather or "CROWD_CLUSTER" in corroboration) else "NEEDS_FIELD_VERIFICATION"
         is_grounded = bool(state["retrieved_sops"])
         sop_ref = state["retrieved_sops"][0][:280].replace("\n", " ") if state["retrieved_sops"] else "KSDMA Orange Book DEOC & Relief Camp Protocol"
         action_plan = (
-            f"1. Alert DEOC {district} and dispatch Village Officer/Revenue team to {location} ({incident.get('hazard_type', 'Hazard')}).\n"
-            f"2. Telemetry & Crowd Check: {weather.splitlines()[-1] if weather else 'Check IMD feed'} | {corroboration.splitlines()[1] if len(corroboration.splitlines()) > 1 else '1 report'}.\n"
-            f"3. SOP Reference: {sop_ref}"
+            f"• Alert DEOC {district} and dispatch Village Officer/Revenue team to {location} ({incident.get('hazard_type', 'Hazard')}).\n"
+            f"• Telemetry & Crowd Check: {weather.splitlines()[-1] if weather else 'Check IMD feed'} | {corroboration.splitlines()[1] if len(corroboration.splitlines()) > 1 else '1 report'}.\n"
+            f"• SOP Reference: {sop_ref}"
         )
         malayalam_alert = _fix_malayalam_names(fallback_ml)
 
@@ -697,6 +671,13 @@ Output ONLY raw JSON:
 
 async def human_approval_gate(state: DisasterAgentState) -> dict:
     incident = state["parsed_incident"]
+    vis_text = state.get("image_analysis", "")
+    confirmed_hazard = incident.get("hazard_type", "Weather Hazard")
+    vis_match = re.search(r"VISUAL_VERIFICATION \[[^\]]+\]:\s*([^—\n]+)", vis_text)
+    if vis_match:
+        det = vis_match.group(1).strip()
+        if det and "no hazard" not in det.lower() and "unverified" not in det.lower():
+            confirmed_hazard = det
 
     decision = interrupt({
         "message": "DISTRICT COLLECTOR SIGN-OFF REQUIRED BEFORE CELL BROADCAST",
@@ -721,9 +702,14 @@ async def human_approval_gate(state: DisasterAgentState) -> dict:
                 "photo_base64": state.get("image_base64", ""),
             },
         )
-        return {"dispatch_status": dispatch_result}
+        loc_str = incident.get("panchayat_or_location", "Location")
+        dist_str = incident.get("district", "Kerala")
+        return {
+            "dispatch_status": f"CONFIRMED ({confirmed_hazard}) at {loc_str}, {dist_str} — {dispatch_result}",
+            "confirmed_hazard": confirmed_hazard,
+        }
     else:
-        return {"dispatch_status": "CANCELLED_BY_COLLECTOR"}
+        return {"dispatch_status": "CANCELLED_BY_COLLECTOR", "confirmed_hazard": ""}
 
 
 def build_disaster_graph():
