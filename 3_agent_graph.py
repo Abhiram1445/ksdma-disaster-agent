@@ -275,7 +275,6 @@ MANGLISH_HAZARD_GLOSSARY = [
 
 
 def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
-    """Normalize Kerala Manglish hazard vocabulary so colloquial terms map accurately."""
     txt = (raw_report or "").lower()
     matched_hazards = []
     matched_phrases = []
