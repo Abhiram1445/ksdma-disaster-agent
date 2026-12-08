@@ -502,6 +502,14 @@ def parse_citizen_report(state: DisasterAgentState) -> dict:
     return {"parsed_incident": validated.model_dump()}
 
 
+
+
+def parse_citizen_report_node(state: DisasterAgentState):
+    res = _raw_parse_citizen_report_node(state)
+    if isinstance(res, dict) and "parsed_incident" in res:
+        res["parsed_incident"] = _enrich_manglish_incident(state.get("raw_report", ""), res["parsed_incident"])
+    return res
+
 async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     incident = state["parsed_incident"]
     district = incident.get("district", "Kollam")
