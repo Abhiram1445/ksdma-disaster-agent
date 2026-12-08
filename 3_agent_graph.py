@@ -305,14 +305,12 @@ def _enrich_manglish_incident(raw_report: str, incident: dict) -> dict:
     if has_mazha and not matched_phrases:
         matched_phrases.append("continuous rainfall")
 
-    eng_sum = str(incident.get("english_summary", "")).strip()
-    raw_terms = ("urulpottal", "mannidichil", "kallu", "mannu", "kunnidichil", "cheril",
-                 "maram", "kadapuzhi", "kombu", "kodunkattu", "kattu", "kambi",
-                 "vellappokkam", "vellam", "ozhukku", "mungi", "kallamazha", "chuzhi",
-                 "karayidinju", "tadassam", "thadassam", "mazha")
-    if matched_phrases and (not eng_sum or any(t in eng_sum.lower() for t in raw_terms)):
-        loc = incident.get("panchayat_or_location") or incident.get("district") or "reported area"
+    loc = incident.get("panchayat_or_location") or incident.get("district") or "reported area"
+    if matched_phrases:
         incident["english_summary"] = f"Field report from {loc}: " + ", ".join(matched_phrases).capitalize() + "."
+    else:
+        eng_sum = re.sub(r"\s*\(district outside primary schema\)\.?", "", str(incident.get("english_summary", ""))).strip()
+        incident["english_summary"] = eng_sum or f"Field report from {loc}: {raw_report}"
 
     return incident
 
