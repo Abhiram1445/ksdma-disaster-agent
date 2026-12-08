@@ -43,6 +43,7 @@ app = FastAPI(
 class CoordinateRequest(BaseModel):
     thread_id: str = Field(..., example="INC-WAYANAD-001")
     raw_report: str = Field(..., example="Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri")
+    image_base64: str = Field(default="", description="Optional compressed JPEG data URL")
 
 
 class ApproveRequest(BaseModel):
@@ -134,6 +135,8 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
     initial_state = {
         "thread_id": req.thread_id,
         "raw_report": req.raw_report,
+        "image_base64": req.image_base64 or "",
+        "image_analysis": "",
         "parsed_incident": {},
         "weather_data": "",
         "corroboration_data": "",
@@ -172,6 +175,7 @@ async def coordinate_response(req: CoordinateRequest) -> dict[str, Any]:
                 "parsed_incident": result.get("parsed_incident"),
                 "live_weather": result.get("weather_data"),
                 "corroboration_data": result.get("corroboration_data"),
+                "image_analysis": result.get("image_analysis"),
                 "is_grounded": result.get("is_grounded"),
                 "ksdma_action_plan": result.get("action_plan"),
                 "malayalam_alert_draft": result.get("malayalam_alert"),
@@ -651,6 +655,59 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       margin-top: 5px;
     }
 
+    .upload-box {
+      margin-top: 14px;
+      border: 1px dashed var(--border-strong);
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .upload-info { font-size: 12.5px; color: var(--text-secondary); }
+    .upload-info small { display: block; font-size: 11px; color: var(--text-muted); }
+    .upload-actions { display: flex; align-items: center; gap: 8px; }
+    .photo-preview-wrap {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+    .photo-preview-wrap.show { display: flex; }
+    .photo-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+    }
+    .visual-card {
+      display: none;
+      margin-bottom: 18px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid #8b5cf6;
+      border-radius: 8px;
+      padding: 12px 14px;
+      gap: 14px;
+      align-items: center;
+    }
+    .visual-card.show { display: flex; }
+    .visual-card img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
     .presets {
       margin-top: 14px;
       margin-bottom: 22px;
@@ -1094,6 +1151,25 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="char-counter" id="charCounter">83 characters</div>
           </div>
 
+          <div class="upload-box">
+            <div class="upload-info">
+              <strong>Attach Field Photo (Optional)</strong>
+              <small>Floodwater, landslide crack, or fallen tree &bull; Auto-compressed for fast AI vision check</small>
+            </div>
+            <div class="upload-actions">
+              <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)" />
+              <button type="button" class="preset-btn" onclick="document.getElementById('photoInput').click()">📷 Choose Photo</button>
+              <button type="button" id="clearPhotoBtn" class="preset-btn" style="display:none;" onclick="clearPhoto()">Remove</button>
+            </div>
+          </div>
+          <div id="photoPreviewWrap" class="photo-preview-wrap">
+            <img id="photoThumb" class="photo-thumb" alt="Selected field photo" />
+            <div style="font-size:12.5px; color:var(--text-secondary);">
+              <strong id="photoName">photo.jpg</strong>
+              <div id="photoMeta" style="font-size:11.5px; color:var(--text-muted);">Ready for Groq Vision verification</div>
+            </div>
+          </div>
+
           <div class="presets">
             <label>Sample Reports</label>
             <div class="preset-list">
@@ -1147,6 +1223,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="metric-box metric-reports">
               <div class="metric-label">3h Reports</div>
               <div class="metric-val" id="mReports">—</div>
+            </div>
+          </div>
+
+          <div id="visualEvidenceCard" class="visual-card">
+            <img id="collectorPhotoImg" alt="Citizen field evidence" />
+            <div>
+              <div class="section-title" style="margin-bottom:3px;">AI Visual Field Verification</div>
+              <div id="visualEvidenceText" style="font-size:13.5px; color:var(--text);">—</div>
             </div>
           </div>
 
@@ -1396,6 +1480,45 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       updateIncidentId();
     }
 
+    window._selectedImageBase64 = "";
+
+    function handlePhotoSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxDim = 768;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const compressed = canvas.toDataURL('image/jpeg', 0.78);
+          window._selectedImageBase64 = compressed;
+          document.getElementById('photoThumb').src = compressed;
+          document.getElementById('photoName').textContent = file.name;
+          document.getElementById('photoMeta').textContent = `Compressed to ${w}x${h} JPEG (${Math.round(compressed.length / 1024)} KB)`;
+          document.getElementById('photoPreviewWrap').classList.add('show');
+          document.getElementById('clearPhotoBtn').style.display = 'inline-block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearPhoto() {
+      window._selectedImageBase64 = "";
+      document.getElementById('photoInput').value = "";
+      document.getElementById('photoPreviewWrap').classList.remove('show');
+      document.getElementById('clearPhotoBtn').style.display = 'none';
+    }
+
     async function runTriage() {
       const btn = document.getElementById('analyzeBtn');
       const threadId = document.getElementById('threadId').value.trim();
@@ -1410,7 +1533,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         const res = await fetch('/coordinate-response', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ thread_id: threadId, raw_report: rawReport })
+          body: JSON.stringify({ thread_id: threadId, raw_report: rawReport, image_base64: window._selectedImageBase64 || "" })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || 'Request failed');
@@ -1447,6 +1570,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         document.getElementById('mReports').textContent = countMatch ? `${countMatch[1]}` : '1';
 
         document.getElementById('summaryText').textContent = parsed.english_summary || rawReport;
+        const visCard = document.getElementById('visualEvidenceCard');
+        if (window._selectedImageBase64 && data.image_analysis && data.image_analysis !== 'NO_IMAGE_ATTACHED') {
+          document.getElementById('collectorPhotoImg').src = window._selectedImageBase64;
+          document.getElementById('visualEvidenceText').textContent = data.image_analysis;
+          visCard.classList.add('show');
+        } else {
+          visCard.classList.remove('show');
+        }
         document.getElementById('actionPlanText').innerHTML = renderFormattedActionPlan(data.ksdma_action_plan || data.action_plan);
         document.getElementById('malayalamText').textContent = data.malayalam_alert_draft || data.malayalam_alert || '—';
         document.getElementById('telemetryLog').textContent = `${weather}\n\n${crowd}`;

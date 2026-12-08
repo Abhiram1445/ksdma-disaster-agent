@@ -822,7 +822,7 @@ def log_and_corroborate_report(district: str, panchayat: str, hazard_type: str, 
 
 
 @mcp.tool()
-def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, malayalam_msg: str) -> str:
+def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, malayalam_msg: str, photo_base64: str = "") -> str:
     _init_db()
     date_part = datetime.now(timezone.utc).strftime("%Y%m%d")
     hex_part = uuid.uuid4().hex[:6].upper()
@@ -864,11 +864,21 @@ def dispatch_collector_alert(district: str, panchayat: str, alert_level: str, ma
             f"{safe_msg}{camps_html}"
         )
         try:
-            tg_resp = requests.post(
-                f"https://api.telegram.org/bot{bot_token}/sendMessage",
-                json={"chat_id": chat_id, "text": tg_text, "parse_mode": "HTML"},
-                timeout=10,
-            )
+            if photo_base64 and "," in photo_base64:
+                import base64 as _b64
+                _raw_bytes = _b64.b64decode(photo_base64.split(",", 1)[1])
+                tg_resp = requests.post(
+                    f"https://api.telegram.org/bot{bot_token}/sendPhoto",
+                    data={"chat_id": chat_id, "caption": tg_text[:1020], "parse_mode": "HTML"},
+                    files={"photo": ("incident.jpg", _raw_bytes, "image/jpeg")},
+                    timeout=14,
+                )
+            else:
+                tg_resp = requests.post(
+                    f"https://api.telegram.org/bot{bot_token}/sendMessage",
+                    json={"chat_id": chat_id, "text": tg_text, "parse_mode": "HTML"},
+                    timeout=10,
+                )
             tg_data = tg_resp.json()
             if tg_resp.status_code == 200 and tg_data.get("ok"):
                 delivery_status = "TELEGRAM_BROADCAST_SENT"

@@ -201,6 +201,8 @@ class ParsedIncidentSchema(BaseModel):
 class DisasterAgentState(TypedDict):
     thread_id: str
     raw_report: str
+    image_base64: str
+    image_analysis: str
     parsed_incident: dict
     weather_data: str
     corroboration_data: str
@@ -210,6 +212,47 @@ class DisasterAgentState(TypedDict):
     action_plan: str
     malayalam_alert: str
     dispatch_status: str
+
+
+def _analyze_hazard_image_sync(image_base64: str, raw_report: str, hazard_hint: str) -> str:
+    """Analyze citizen-uploaded field image via Groq Vision in ~1s (0s if no image)."""
+    if not image_base64 or not image_base64.startswith("data:image"):
+        return "NO_IMAGE_ATTACHED"
+    groq_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if not groq_key:
+        return "IMAGE_ATTACHED (Vision API key unavailable)"
+    try:
+        client = Groq(api_key=groq_key)
+        vision_prompt = (
+            f"You are a KSDMA field damage visual verification AI. Citizen report says: '{raw_report}' (suspected hazard: {hazard_hint}). "
+            "Inspect this image and respond ONLY with valid JSON: "
+            '{"visual_hazard_detected": "...", "estimated_severity": "LOW|MODERATE|HIGH|CRITICAL|NONE", '
+            '"is_genuine_field_photo": true, "visual_evidence_summary": "1 concise sentence describing water level, landslide/crack, blockage, or lack of hazard"}.'
+        )
+        comp = client.chat.completions.create(
+            model="meta-llama/llama-4-scout-17b-16e-instruct",
+            messages=[{
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": vision_prompt},
+                    {"type": "image_url", "image_url": {"url": image_base64}},
+                ],
+            }],
+            temperature=0.0,
+            max_tokens=220,
+        )
+        raw_v = comp.choices[0].message.content or ""
+        m = re.search(r"\{.*\}", raw_v, re.DOTALL)
+        if m:
+            vd = json.loads(m.group(0))
+            sev = str(vd.get("estimated_severity", "MODERATE")).upper()
+            haz = vd.get("visual_hazard_detected", "Unverified")
+            gen = "GENUINE_FIELD_PHOTO" if vd.get("is_genuine_field_photo", True) else "UNVERIFIED_OR_SCREENSHOT"
+            summ = vd.get("visual_evidence_summary", "")
+            return f"VISUAL_VERIFICATION [{gen} | Severity: {sev}]: {haz} — {summ}"
+        return f"VISUAL_VERIFICATION: {raw_v[:220]}"
+    except Exception as ve:
+        return f"VISUAL_VERIFICATION_ERROR: {str(ve)}"
 
 
 async def call_mcp_tool(tool_name: str, arguments: dict) -> str:
@@ -303,8 +346,9 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     )
 
     print(f"⏱️ [1/4] Parsed incident: {incident}", flush=True)
-    weather_report = await call_mcp_tool(
-        "get_live_district_weather", {"district": district, "landmark": _search_landmark}
+    weather_report, visual_report = await asyncio.gather(
+        call_mcp_tool("get_live_district_weather", {"district": district, "landmark": _search_landmark}),
+        asyncio.to_thread(_analyze_hazard_image_sync, state.get("image_base64", ""), state["raw_report"], incident.get("hazard_type", "Flood")),
     )
     _gm = re.search(
         r"GEO_META\|place=([^|]*)\|district=([^|]*)\|pin=([^|]*)\|lat=([^|]*)\|lon=([^|]*)\|",
@@ -359,6 +403,7 @@ async def gather_evidence_via_mcp(state: DisasterAgentState) -> dict:
     return {
         "parsed_incident": updated_incident,
         "weather_data": weather_report,
+        "image_analysis": visual_report,
         "corroboration_data": corroboration_report,
         "retrieved_sops": sop_chunks,
     }
@@ -390,14 +435,16 @@ def grounding_and_draft_node(state: DisasterAgentState) -> dict:
     incident = state["parsed_incident"]
     weather = state["weather_data"]
     corroboration = state["corroboration_data"]
+    visual_ev = state.get("image_analysis", "NO_IMAGE_ATTACHED")
     sops_text = "\n\n".join(state["retrieved_sops"])
     location = incident.get("panchayat_or_location", "affected area")
     district = incident.get("district", "Kerala")
 
     prompt = f"""You are the KSDMA Senior Disaster Response Coordinator AI.
-Evaluate whether this citizen emergency report is genuine by cross-checking BOTH:
+Evaluate whether this citizen emergency report is genuine by cross-checking ALL THREE:
 (A) Live Meteorological & 24h Soil Saturation Telemetry
 (B) Multi-Citizen Crowd Corroboration Logs
+(C) Citizen Field Photo Visual AI Verification
 
 ### INCIDENT REPORT (PARSED)
 {json.dumps(incident, indent=2)}
@@ -408,12 +455,15 @@ Evaluate whether this citizen emergency report is genuine by cross-checking BOTH
 ### CROWD CORROBORATION & REPORT CLUSTER LOG
 {corroboration}
 
+### CITIZEN FIELD PHOTO VISUAL VERIFICATION
+{visual_ev}
+
 ### RETRIEVED KSDMA ORANGE BOOK EXCERPTS
 {sops_text}
 
 ### STRICT INSTRUCTIONS:
 1. **Credibility Verdict (`credibility_verdict`):** Classify as one of:
-   - `"CONFIRMED_EMERGENCY"` (if weather/soil moisture physically confirms risk OR 2+ reports confirm a crowd cluster)
+   - `"CONFIRMED_EMERGENCY"` (if weather/soil moisture physically confirms risk OR 2+ reports confirm a crowd cluster OR field photo visually confirms genuine flood/landslide/damage)
    - `"NEEDS_FIELD_VERIFICATION"` (if weather is dry/uncorroborated AND only 1 report exists — advise DEOC to verify via Village Officer/Police before mass panic broadcast)
 2. **Anti-Hallucination Self-Grader (`is_grounded`):** Set `true` only if retrieved KSDMA Orange Book excerpts support the recommended action.
 3. **Action Plan (`ksdma_action_plan`):** Write a concise action plan for the District Collector citing `[Page X]` from the excerpts. Explicitly mention whether weather telemetry and crowd report counts corroborate the concern.
@@ -492,6 +542,7 @@ async def human_approval_gate(state: DisasterAgentState) -> dict:
                 "panchayat": incident.get("panchayat_or_location", "Unknown"),
                 "alert_level": incident.get("urgency", "HIGH"),
                 "malayalam_msg": state["malayalam_alert"],
+                "photo_base64": state.get("image_base64", ""),
             },
         )
         return {"dispatch_status": dispatch_result}
