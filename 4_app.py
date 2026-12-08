@@ -232,23 +232,28 @@ async def approve_dispatch(
 
 
 DASHBOARD_HTML = r"""<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KSDMA Emergency Operations</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
   <style>
-    :root {
+    :root, [data-theme="light"] {
       --bg: #f8fafc;
       --surface: #ffffff;
+      --surface-alt: #f1f5f9;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
       --text: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
       --primary: #0f172a;
+      --primary-text: #ffffff;
       --primary-hover: #1e293b;
       --accent: #0284c7;
       --green-bg: #f0fdf4;
@@ -260,6 +265,40 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       --red-bg: #fef2f2;
       --red-text: #991b1b;
       --red-border: #fecaca;
+      --mal-bg: #fffbeb;
+      --mal-border: #fde68a;
+      --mal-text: #451a03;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --map-filter: none;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-text: #0b1120;
+      --primary-hover: #7dd3fc;
+      --accent: #38bdf8;
+      --green-bg: rgba(22, 101, 52, 0.22);
+      --green-text: #86efac;
+      --green-border: rgba(34, 197, 94, 0.35);
+      --amber-bg: rgba(146, 64, 14, 0.25);
+      --amber-text: #fcd34d;
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --red-bg: rgba(153, 27, 27, 0.25);
+      --red-text: #fca5a5;
+      --red-border: rgba(239, 68, 68, 0.35);
+      --mal-bg: rgba(146, 64, 14, 0.18);
+      --mal-border: rgba(245, 158, 11, 0.35);
+      --mal-text: #fef3c7;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --map-filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(88%);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -270,17 +309,80 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .alert-toast {
+      display: none;
+      background: linear-gradient(90deg, #b91c1c, #dc2626);
+      color: #ffffff;
+      padding: 12px 32px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      animation: slideDown 0.25s ease-out;
+    }
+    .alert-toast.show { display: flex; }
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .alert-toast-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+    .pulse-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .alert-toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast-cta {
+      background: #ffffff;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toast-cta:hover { background: #f8fafc; }
+    .toast-close {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
     }
 
     .topbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 32px;
+      padding: 14px 32px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
 
     .brand {
@@ -290,11 +392,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
       background: var(--primary);
-      color: #fff;
+      color: var(--primary-text);
       font-weight: 700;
       font-size: 13px;
       display: grid;
@@ -303,27 +405,71 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     .brand h1 {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
 
     .brand p {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-count {
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      display: none;
+    }
+    .nav-count.has-items { display: inline-block; }
 
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 10px;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--green-text);
       background: var(--green-bg);
@@ -339,33 +485,39 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       background: #16a34a;
     }
 
-    .link-btn {
-      font-size: 13px;
+    .theme-btn, .link-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
       color: var(--text-secondary);
       text-decoration: none;
       padding: 6px 12px;
       border: 1px solid var(--border);
       border-radius: 6px;
       background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    .link-btn:hover { background: var(--bg); color: var(--text); }
+    .theme-btn:hover, .link-btn:hover { background: var(--surface-alt); color: var(--text); }
 
     .container {
-      max-width: 1240px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 28px 32px 64px;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 24px;
-      align-items: start;
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .intake-wrapper {
+      max-width: 680px;
+      margin: 8px auto 0;
     }
 
     @media (max-width: 960px) {
-      .grid { grid-template-columns: 1fr; }
-      .topbar, .container { padding-left: 18px; padding-right: 18px; }
+      .topbar, .container, .alert-toast { padding-left: 16px; padding-right: 16px; }
     }
 
     .card {
@@ -373,6 +525,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 24px;
+      box-shadow: var(--shadow);
     }
 
     .card-header {
@@ -387,7 +540,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     .card-title {
-      font-size: 15px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--text);
     }
@@ -403,7 +556,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
       margin-bottom: 16px;
     }
 
@@ -423,31 +576,31 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: 7px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
     }
 
     textarea {
       resize: vertical;
-      min-height: 116px;
+      min-height: 125px;
       line-height: 1.5;
     }
 
     .presets {
-      margin-top: 14px;
-      margin-bottom: 20px;
+      margin-top: 16px;
+      margin-bottom: 22px;
     }
 
     .preset-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       margin-top: 6px;
     }
 
@@ -455,28 +608,27 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       font-family: inherit;
       font-size: 12px;
       color: var(--text-secondary);
-      background: var(--bg);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 5px 10px;
+      padding: 6px 11px;
       cursor: pointer;
     }
     .preset-btn:hover {
       border-color: var(--border-strong);
       color: var(--text);
-      background: #f1f5f9;
     }
 
     .btn-primary {
       width: 100%;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
-      color: #ffffff;
+      font-weight: 600;
+      color: var(--primary-text);
       background: var(--primary);
       border: none;
       border-radius: 7px;
-      padding: 11px 16px;
+      padding: 12px 16px;
       cursor: pointer;
       transition: background 0.15s;
     }
@@ -485,19 +637,19 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
     .empty-state {
       text-align: center;
-      padding: 64px 24px;
+      padding: 56px 24px;
       color: var(--text-muted);
     }
     .empty-state h3 {
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 15.5px;
+      font-weight: 600;
       color: var(--text-secondary);
       margin-bottom: 6px;
     }
     .empty-state p {
       font-size: 13.5px;
-      max-width: 400px;
-      margin: 0 auto;
+      max-width: 440px;
+      margin: 0 auto 16px;
     }
 
     .briefing-top {
@@ -506,10 +658,11 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
     .location-heading {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 600;
       letter-spacing: -0.015em;
     }
@@ -532,7 +685,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       padding: 4px 10px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface-alt);
       color: var(--text-secondary);
     }
     .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
@@ -542,13 +695,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 20px;
     }
     @media (max-width: 640px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
 
     .metric-box {
-      background: var(--bg);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px 14px;
@@ -561,15 +714,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       color: var(--text-muted);
     }
     .metric-val {
-      font-size: 16px;
+      font-size: 16.5px;
       font-weight: 600;
       margin-top: 3px;
       color: var(--text);
     }
 
-    .section {
-      margin-bottom: 18px;
-    }
+    .section { margin-bottom: 18px; }
     .section-title {
       font-size: 12px;
       font-weight: 600;
@@ -581,7 +732,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .section-body {
       font-size: 14px;
       color: var(--text);
-      background: var(--bg);
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 14px 16px;
@@ -592,9 +743,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
       font-size: 15px;
       line-height: 1.7;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #451a03;
+      background: var(--mal-bg);
+      border: 1px solid var(--mal-border);
+      color: var(--mal-text);
       border-radius: 8px;
       padding: 14px 16px;
     }
@@ -603,7 +754,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       margin-bottom: 18px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: var(--bg);
+      background: var(--surface-alt);
     }
     summary {
       padding: 10px 14px;
@@ -637,7 +788,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     .btn-approve {
       font-family: inherit;
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 600;
       background: #15803d;
       color: #fff;
       border: none;
@@ -671,9 +822,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       border: 1px solid var(--green-border);
     }
 
-    .ledger-card {
-      margin-top: 28px;
-    }
+    .ledger-card { margin-top: 24px; }
 
     table {
       width: 100%;
@@ -698,90 +847,119 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     tr:last-child td { border-bottom: none; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
     .mal-cell { font-family: 'Noto Sans Malayalam', sans-serif; max-width: 460px; }
-  </style>
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+    #tacticalMap {
+      height: calc(100vh - 230px);
+      min-height: 460px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      z-index: 1;
+    }
+    .leaflet-tile-pane { filter: var(--map-filter); }
+  </style>
 </head>
 <body>
+  <div id="alertToast" class="alert-toast" role="alert">
+    <div class="alert-toast-left">
+      <span class="pulse-badge">New Citizen Alert</span>
+      <span id="alertToastMsg">Incoming distress report triaged and awaiting District Collector sign-off.</span>
+    </div>
+    <div class="alert-toast-actions">
+      <button type="button" class="toast-cta" onclick="openCollectorDesk()">Open Collector Desk &rarr;</button>
+      <button type="button" class="toast-close" onclick="dismissToast()">Dismiss</button>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">SDMA</div>
       <div>
         <h1>Kerala State Emergency Operations</h1>
-        <p>Citizen Report Verification &amp; District Collector Alert Desk</p>
+        <p>Citizen Report Verification &amp; District Collector Desk</p>
       </div>
     </div>
+
+    <nav class="nav-tabs" aria-label="Primary Views">
+      <button type="button" id="tab-intake" class="nav-tab active" onclick="switchView('intake')">Citizen Intake</button>
+      <button type="button" id="tab-collector" class="nav-tab" onclick="switchView('collector')">
+        Collector Desk <span id="collectorBadge" class="nav-count">1</span>
+      </button>
+      <button type="button" id="tab-maps" class="nav-tab" onclick="switchView('maps')">Maps</button>
+    </nav>
+
     <div class="topbar-right">
-      <span class="status-pill"><span class="dot"></span> Telegram Broadcast Active</span>
-      <a class="link-btn" href="/docs" target="_blank">API Docs</a>
+      <span class="status-pill"><span class="dot"></span> Telegram Active</span>
+      <button type="button" id="themeToggleBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>
+      <a class="link-btn" href="/docs" target="_blank">API</a>
     </div>
   </header>
 
   <main class="container">
-    <div class="grid">
-      <!-- Left: Intake -->
-      <section class="card">
-        <div class="card-header">
-          <span class="card-title">Citizen Emergency Report</span>
-          <span class="step-label">Step 1</span>
-        </div>
+    <div id="view-intake" class="view-panel active">
+      <div class="intake-wrapper">
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Citizen Emergency Report</span>
+            <span class="step-label">Field Intake</span>
+          </div>
 
-        <div class="form-row">
+          <div class="form-row">
+            <div>
+              <label for="threadId">Incident ID</label>
+              <input type="text" id="threadId" value="WAYANAD-4902" />
+            </div>
+            <div>
+              <label for="districtSelect">District</label>
+              <select id="districtSelect" onchange="updateIncidentId()">
+                <option value="Wayanad">Wayanad</option>
+                <option value="Idukki">Idukki</option>
+                <option value="Kollam">Kollam</option>
+                <option value="Alappuzha">Alappuzha</option>
+                <option value="Ernakulam">Ernakulam</option>
+                <option value="Kozhikode">Kozhikode</option>
+                <option value="Thrissur">Thrissur</option>
+                <option value="Malappuram">Malappuram</option>
+                <option value="Palakkad">Palakkad</option>
+                <option value="Kannur">Kannur</option>
+                <option value="Kasaragod">Kasaragod</option>
+                <option value="Kottayam">Kottayam</option>
+                <option value="Pathanamthitta">Pathanamthitta</option>
+                <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+              </select>
+            </div>
+          </div>
+
           <div>
-            <label for="threadId">Incident ID</label>
-            <input type="text" id="threadId" value="WAYANAD-4902" />
+            <label for="rawReport">Field Message (Malayalam, Manglish, or English)</label>
+            <textarea id="rawReport">Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri</textarea>
           </div>
-          <div>
-            <label for="districtSelect">District</label>
-            <select id="districtSelect" onchange="updateIncidentId()">
-              <option value="Wayanad">Wayanad</option>
-              <option value="Idukki">Idukki</option>
-              <option value="Kollam">Kollam</option>
-              <option value="Alappuzha">Alappuzha</option>
-              <option value="Ernakulam">Ernakulam</option>
-              <option value="Kozhikode">Kozhikode</option>
-              <option value="Thrissur">Thrissur</option>
-              <option value="Malappuram">Malappuram</option>
-              <option value="Palakkad">Palakkad</option>
-              <option value="Kannur">Kannur</option>
-              <option value="Kasaragod">Kasaragod</option>
-              <option value="Kottayam">Kottayam</option>
-              <option value="Pathanamthitta">Pathanamthitta</option>
-              <option value="Thiruvananthapuram">Thiruvananthapuram</option>
-            </select>
+
+          <div class="presets">
+            <label>Sample Reports</label>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" onclick="loadPreset('Wayanad', 'Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri')">Wayanad Landslide</button>
+              <button type="button" class="preset-btn" onclick="loadPreset('Kollam', 'Kadakkal townil shaktamaya mazha, thodu karakavinju roadil vellam keri')">Kollam Flood</button>
+              <button type="button" class="preset-btn" onclick="loadPreset('Idukki', 'Munnar gap roadil mannu idinju gathagatham thadasapettu')">Idukki Slope</button>
+              <button type="button" class="preset-btn" onclick="loadPreset('Alappuzha', 'Kuttanad padasekharathil madal veenu veedukalil vellam kayarunnu')">Alappuzha Waterlogging</button>
+            </div>
           </div>
-        </div>
 
-        <div>
-          <label for="rawReport">Field Message (Malayalam, Manglish, or English)</label>
-          <textarea id="rawReport">Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri</textarea>
-        </div>
+          <button id="analyzeBtn" class="btn-primary" onclick="runTriage()">Send Emergency Alert &amp; Verify Telemetry</button>
+        </section>
+      </div>
+    </div>
 
-        <div class="presets">
-          <label>Sample Reports</label>
-          <div class="preset-list">
-            <button type="button" class="preset-btn" onclick="loadPreset('Wayanad', 'Meppadiyil mazha thudarnnu peyyunnu, kunnu idiyan chance und, veedukalil vellam keri')">Wayanad Landslide</button>
-            <button type="button" class="preset-btn" onclick="loadPreset('Kollam', 'Kadakkal townil shaktamaya mazha, thodu karakavinju roadil vellam keri')">Kollam Flood</button>
-            <button type="button" class="preset-btn" onclick="loadPreset('Idukki', 'Munnar gap roadil mannu idinju gathagatham thadasapettu')">Idukki Slope</button>
-            <button type="button" class="preset-btn" onclick="loadPreset('Alappuzha', 'Kuttanad padasekharathil madal veenu veedukalil vellam kayarunnu')">Alappuzha Waterlogging</button>
-          </div>
-        </div>
-
-        <button id="analyzeBtn" class="btn-primary" onclick="runTriage()">Verify Telemetry &amp; Draft Briefing</button>
-      </section>
-
-      <!-- Right: Collector Briefing -->
+    <div id="view-collector" class="view-panel">
       <section class="card">
         <div class="card-header">
           <span class="card-title">District Collector Decision Briefing</span>
-          <span class="step-label">Step 2</span>
+          <span class="step-label">Human-in-the-Loop Authorization</span>
         </div>
 
         <div id="emptyState" class="empty-state">
-          <h3>No active briefing</h3>
-          <p>Submit a field report on the left to cross-check live IMD rainfall telemetry, crowd reports, and KSDMA Orange Book protocols.</p>
+          <h3>No active incident briefing</h3>
+          <p>Submit a field report from Citizen Intake to cross-check live IMD rainfall telemetry, crowd reports, and KSDMA Orange Book protocols.</p>
+          <button type="button" class="preset-btn" onclick="switchView('intake')">&larr; Go to Citizen Intake</button>
         </div>
 
         <div id="briefingContent" style="display:none;">
@@ -832,56 +1010,111 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             <div class="raw-log" id="telemetryLog">—</div>
           </details>
 
-          <div class="auth-panel">
+          <div class="auth-panel" id="authPanel">
             <label for="collectorPin">Collector Authorization PIN</label>
             <div class="auth-controls">
               <input type="password" id="collectorPin" placeholder="Enter COLLECTOR_PIN" />
               <button class="btn-approve" id="approveBtn" onclick="submitDecision('yes')">Approve &amp; Send Telegram Alert</button>
               <button class="btn-reject" id="rejectBtn" onclick="submitDecision('no')">Hold / Reject</button>
+              <button type="button" class="link-btn" onclick="switchView('maps')">View on Map &rarr;</button>
             </div>
             <div id="dispatchBanner" class="result-banner" style="display:none;"></div>
           </div>
         </div>
       </section>
+
+      <section class="card ledger-card">
+        <div class="card-header">
+          <span class="card-title">Official Broadcast Ledger</span>
+          <span class="step-label" id="ledgerCount">0 Records</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Dispatch ID</th>
+                <th>District &amp; Panchayat</th>
+                <th>Severity</th>
+                <th>Malayalam Broadcast</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr><td colspan="5" style="color:var(--text-muted);">Loading dispatch records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
 
-    <!-- Tactical Map -->
-    <section class="card ledger-card">
-      <div class="card-header">
-        <span class="card-title">Live KSDMA Tactical Map &amp; Rainfall Heatmap</span>
-        <span class="step-label">🟠 Pending &bull; 🟢 Approved &bull; 🟣 Top-3 Nearest KSDMA Camps &bull; IMD Rain</span>
-      </div>
-      <div id="tacticalMap" style="height:380px; border-radius:8px; border:1px solid var(--border); z-index:1;"></div>
-    </section>
-
-    <!-- Bottom: Audit Ledger -->
-    <section class="card ledger-card">
-      <div class="card-header">
-        <span class="card-title">Official Broadcast Ledger</span>
-        <span class="step-label" id="ledgerCount">0 Records</span>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Dispatch ID</th>
-              <th>District &amp; Panchayat</th>
-              <th>Severity</th>
-              <th>Malayalam Broadcast</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody">
-            <tr><td colspan="5" style="color:#64748b;">Loading dispatch records...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+    <div id="view-maps" class="view-panel">
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Live KSDMA Tactical Map &amp; Relief Camp Locator</span>
+          <span class="step-label">🟠 Pending &bull; 🟢 Approved &bull; 🟣 Top-3 Nearest KSDMA Camps &bull; IMD Rain</span>
+        </div>
+        <div id="tacticalMap"></div>
+      </section>
+    </div>
   </main>
 
   <script>
     let tacticalMap = null;
     let mapLayers = null;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('ksdma_theme', theme);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    }
+
+    applyTheme(localStorage.getItem('ksdma_theme') || 'light');
+
+    function switchView(viewName) {
+      ['intake', 'collector', 'maps'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('active', v === viewName);
+        document.getElementById(`tab-${v}`).classList.toggle('active', v === viewName);
+      });
+
+      if (viewName === 'maps') {
+        initTacticalMap();
+        setTimeout(() => {
+          if (tacticalMap) tacticalMap.invalidateSize();
+          const curLat = window._lastIncidentLat || 10.35;
+          const curLon = window._lastIncidentLon || 76.45;
+          refreshTacticalMap(curLat, curLon, window._lastIncidentLat ? 12 : 7);
+        }, 80);
+      } else if (viewName === 'collector') {
+        loadDispatches();
+      }
+    }
+
+    function openCollectorDesk() {
+      dismissToast();
+      switchView('collector');
+      const pinInput = document.getElementById('collectorPin');
+      if (pinInput) pinInput.focus();
+    }
+
+    function showTopAlert(text) {
+      document.getElementById('alertToastMsg').textContent = text;
+      document.getElementById('alertToast').classList.add('show');
+      const badge = document.getElementById('collectorBadge');
+      badge.textContent = '1';
+      badge.classList.add('has-items');
+    }
+
+    function dismissToast() {
+      document.getElementById('alertToast').classList.remove('show');
+    }
 
     function initTacticalMap() {
       if (tacticalMap || typeof L === 'undefined') return;
@@ -984,10 +1217,13 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         document.getElementById('briefingContent').style.display = 'block';
 
         const placeLabel = parsed.panchayat_or_location || parsed.panchayat || 'Local';
-        document.getElementById('locHeading').textContent = `${placeLabel}, ${parsed.district || 'Kerala'}`;
-        document.getElementById('hazardSub').textContent = `Detected Hazard: ${parsed.hazard_type || 'Weather Alert'}`;
-
+        const distLabel = parsed.district || 'Kerala';
+        const hazLabel = parsed.hazard_type || 'Weather Alert';
         const sev = (parsed.urgency || parsed.severity || 'MODERATE').toUpperCase();
+
+        document.getElementById('locHeading').textContent = `${placeLabel}, ${distLabel}`;
+        document.getElementById('hazardSub').textContent = `Detected Hazard: ${hazLabel}`;
+
         const badgeClass = sev.includes('RED') || sev.includes('HIGH') || sev.includes('CRITICAL') ? 'badge-red' : 'badge-amber';
         document.getElementById('badgeGroup').innerHTML = `
           <span class="badge">${data.credibility_verdict || 'PENDING REVIEW'}</span>
@@ -1012,13 +1248,14 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         if (parsed.lat && parsed.lon) {
           window._lastIncidentLat = parsed.lat;
           window._lastIncidentLon = parsed.lon;
-          refreshTacticalMap(parsed.lat, parsed.lon, 12);
         }
+
+        showTopAlert(`[${sev}] ${hazLabel} reported at ${placeLabel}, ${distLabel} — Awaiting Collector PIN sign-off.`);
       } catch (err) {
         alert(err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Verify Telemetry & Draft Briefing';
+        btn.textContent = 'Send Emergency Alert & Verify Telemetry';
       }
     }
 
@@ -1031,9 +1268,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
       if (decision === 'yes' && !pin) {
         banner.style.display = 'block';
-        banner.style.background = '#fef2f2';
-        banner.style.color = '#991b1b';
-        banner.style.borderColor = '#fecaca';
+        banner.style.background = 'var(--red-bg)';
+        banner.style.color = 'var(--red-text)';
+        banner.style.borderColor = 'var(--red-border)';
         banner.textContent = 'Please enter the Collector Authorization PIN first.';
         return;
       }
@@ -1041,9 +1278,9 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       approveBtn.disabled = true;
       rejectBtn.disabled = true;
       banner.style.display = 'block';
-      banner.style.background = '#f8fafc';
-      banner.style.color = '#334155';
-      banner.style.borderColor = '#cbd5e1';
+      banner.style.background = 'var(--surface-alt)';
+      banner.style.color = 'var(--text-secondary)';
+      banner.style.borderColor = 'var(--border-strong)';
       banner.textContent = decision === 'yes' ? 'Authorizing & broadcasting to Telegram...' : 'Recording hold/rejection...';
 
       try {
@@ -1063,18 +1300,17 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           throw new Error(msg);
         }
 
-        banner.style.background = '#f0fdf4';
-        banner.style.color = '#166534';
-        banner.style.borderColor = '#bbf7d0';
+        banner.style.background = 'var(--green-bg)';
+        banner.style.color = 'var(--green-text)';
+        banner.style.borderColor = 'var(--green-border)';
         banner.textContent = data.dispatch_status || data.dispatch_receipt || data.status || 'Broadcast Confirmed';
+        document.getElementById('collectorBadge').classList.remove('has-items');
+        dismissToast();
         loadDispatches();
-        const curLat = window._lastIncidentLat || 10.35;
-        const curLon = window._lastIncidentLon || 76.45;
-        refreshTacticalMap(curLat, curLon, window._lastIncidentLat ? 12 : 7);
       } catch (err) {
-        banner.style.background = '#fef2f2';
-        banner.style.color = '#991b1b';
-        banner.style.borderColor = '#fecaca';
+        banner.style.background = 'var(--red-bg)';
+        banner.style.color = 'var(--red-text)';
+        banner.style.borderColor = 'var(--red-border)';
         banner.textContent = 'Error: ' + err.message;
       } finally {
         approveBtn.disabled = false;
@@ -1093,7 +1329,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
         document.getElementById('ledgerCount').textContent = `${rows.length} Records`;
 
         if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">No dispatches recorded yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted);">No dispatches recorded yet.</td></tr>';
           return;
         }
 
@@ -1104,7 +1340,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
           return `
             <tr>
               <td class="mono">${r.dispatch_id}</td>
-              <td><strong>${r.district}</strong> <span style="color:#64748b;">(${r.panchayat})</span></td>
+              <td><strong>${r.district}</strong> <span style="color:var(--text-muted);">(${r.panchayat})</span></td>
               <td><span class="badge ${sevClass}">${sev}</span></td>
               <td class="mal-cell">${r.malayalam_msg || r.malayalam_alert || ''}</td>
               <td><span class="badge ${ok ? 'badge-green' : ''}">${r.status}</span></td>
@@ -1117,11 +1353,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     loadDispatches();
-    refreshTacticalMap();
   </script>
 </body>
 </html>"""
-
-@app.get("/", response_class=HTMLResponse)
-async def collector_dashboard():
-    return DASHBOARD_HTML
