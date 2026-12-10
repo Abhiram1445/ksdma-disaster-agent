@@ -1565,7 +1565,6 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     function makeThreadId() {
       const dist = (document.getElementById('districtSelect').value || 'KERALA').toUpperCase();
       return `${dist}-${Math.floor(1000 + Math.random() * 9000)}`;
-    }-${num}`;
     }
 
     function loadPreset(btnEl, district, text) {
