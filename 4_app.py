@@ -1181,14 +1181,10 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
             <span class="step-label">Field Intake</span>
           </div>
 
-          <div class="form-row">
-            <div>
-              <label for="threadId">Incident ID</label>
-              <input type="text" id="threadId" value="WAYANAD-4902" />
-            </div>
+          <div style="margin-bottom:16px;">
             <div>
               <label for="districtSelect">District</label>
-              <select id="districtSelect" onchange="updateIncidentId()">
+              <select id="districtSelect">
                 <option value="Wayanad">Wayanad</option>
                 <option value="Idukki">Idukki</option>
                 <option value="Kollam">Kollam</option>
@@ -1566,10 +1562,10 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       }
     }
 
-    function updateIncidentId() {
-      const dist = document.getElementById('districtSelect').value.toUpperCase();
-      const num = Math.floor(1000 + Math.random() * 9000);
-      document.getElementById('threadId').value = `${dist}-${num}`;
+    function makeThreadId() {
+      const dist = (document.getElementById('districtSelect').value || 'KERALA').toUpperCase();
+      return `${dist}-${Math.floor(1000 + Math.random() * 9000)}`;
+    }-${num}`;
     }
 
     function loadPreset(btnEl, district, text) {
@@ -1578,7 +1574,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
       document.getElementById('districtSelect').value = district;
       document.getElementById('rawReport').value = text;
       updateCharCount();
-      updateIncidentId();
+      
     }
 
     window._selectedImageBase64 = "";
@@ -1622,7 +1618,8 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
 
     async function runTriage() {
       const btn = document.getElementById('analyzeBtn');
-      const threadId = document.getElementById('threadId').value.trim();
+      const threadId = makeThreadId();
+      window._activeThreadId = threadId;
       const rawReport = document.getElementById('rawReport').value.trim();
       if (!rawReport) return;
 
@@ -1699,7 +1696,7 @@ DASHBOARD_HTML = r"""<!DOCTYPE html>
     }
 
     async function submitDecision(decision) {
-      const threadId = document.getElementById('threadId').value.trim();
+      const threadId = window._activeThreadId || makeThreadId();
       const pin = document.getElementById('collectorPin').value.trim();
       const approveBtn = document.getElementById('approveBtn');
       const rejectBtn = document.getElementById('rejectBtn');
